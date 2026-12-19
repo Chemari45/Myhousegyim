@@ -136,7 +136,7 @@ async function keepAwake(on){
   }else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}
  }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(state&&state.phase!=='setup'&&state.phase!=='summary'&&!document.hidden)keepAwake(true)});
+document.addEventListener('visibilitychange',()=>{if(state&&!['setup','summary','loading','plan'].includes(state.phase)&&!document.hidden)keepAwake(true)});
 
 function targetReps(ex){
  const last=G().lastFor(ex.id);
@@ -155,17 +155,18 @@ function suggestedWeight(ex){
  }
  return '';
 }
-function buildWorkout(routine){
+function buildWorkout(routine,plan){
  return{routineId:routine.id,routineName:routine.nombre,date:new Date().toISOString(),
-  items:routine.ejercicios.map(id=>{
-   const ex=G().byId(id);
+  items:routine.ejercicios.map((id,i)=>{
+   const ex=G().byId(id),pl=plan&&plan[i];
+   if(pl)return{exerciseId:id,sets:Array.from({length:pl.series},()=>({weight:pl.peso,reps:pl.repeticiones,done:false}))};
    return{exerciseId:id,sets:Array.from({length:ex?.series||3},()=>({weight:suggestedWeight(ex),reps:targetReps(ex),done:false}))};
   })};
 }
 function saveGuidedDraft(){
  if(!state)return;
  try{
-  localStorage.setItem('myhousegym_guided_draft',JSON.stringify({routineId:state.routine.id,exIdx:state.exIdx,setIdx:state.setIdx,workout:state.workout}));
+  localStorage.setItem('myhousegym_guided_draft',JSON.stringify({routineId:state.routine.id,exIdx:state.exIdx,setIdx:state.setIdx,workout:state.workout,plan:state.plan,aiMessage:state.aiMessage,organizedBy:state.organizedBy}));
   G().setWorkout(state.workout); /* el borrador general también, para «seguir entreno» */
  }catch(e){}
 }
@@ -174,14 +175,14 @@ function open(routineId){
  const routine=G().allRoutines().find(r=>r.id===routineId);
  if(!routine)return;
  if(!routine.ejercicios.length){alert('Esta rutina no tiene ejercicios todavía. Edítala y añade alguno.');return}
- let workout=buildWorkout(routine),exIdx=0,setIdx=0;
+ let workout=buildWorkout(routine),exIdx=0,setIdx=0,draftPlan=null,draftMsg='',draftBy='';
  try{
   const d=JSON.parse(localStorage.getItem('myhousegym_guided_draft')||'null');
   if(d&&d.routineId===routineId&&d.workout&&confirm('Tienes este entreno guiado sin terminar. ¿Seguir donde lo dejaste?')){
-   workout=d.workout;exIdx=Math.min(d.exIdx||0,workout.items.length-1);setIdx=d.setIdx||0;
+   workout=d.workout;exIdx=Math.min(d.exIdx||0,workout.items.length-1);setIdx=d.setIdx||0;draftPlan=d.plan||null;draftMsg=d.aiMessage||'';draftBy=d.organizedBy||'';
   }
  }catch(e){}
- state={routine,workout,exIdx,setIdx,phase:'setup',prefs:prefs.get(),paused:false,
+ state={routine,workout,exIdx,setIdx,phase:'setup',plan:draftPlan,aiMessage:draftMsg,organizedBy:draftBy,token:null,prefs:prefs.get(),paused:false,
         rep:0,repPhase:'up',endsAt:0,remaining:0,raf:0,lastAnnounced:-1};
  render();
  $('#guided').classList.remove('hidden');
@@ -201,6 +202,12 @@ function stopTimers(){if(state&&state.raf)cancelAnimationFrame(state.raf);if(sta
 function curItem(){return state.workout.items[state.exIdx]}
 function curEx(){return G().byId(curItem().exerciseId)}
 function curSet(){return curItem().sets[state.setIdx]}
+function curPlan(){
+ const pl=state.plan&&state.plan[state.exIdx];
+ if(pl)return{up:pl.ritmoSubida,down:pl.ritmoBajada,rest:pl.descansoSegundos};
+ return{up:state.prefs.up,down:state.prefs.down,rest:state.prefs.rest};
+}
+function restLabel(sec){return sec>=60?(sec/60).toString().replace('.',',')+' min':sec+' s'}
 function nextInfo(){
  if(state.setIdx+1<curItem().sets.length)return{ex:curEx(),set:state.setIdx+2,same:true};
  if(state.exIdx+1<state.workout.items.length){
@@ -217,6 +224,8 @@ function animHtml(ex,big){
 /* ---------- Pantallas ---------- */
 function render(){
  const box=$('#guided');if(!state)return;
+ if(state.phase==='loading')return renderLoading(box);
+ if(state.phase==='plan')return renderPlan(box);
  if(state.phase==='setup')return renderSetup(box);
  if(state.phase==='summary')return renderSummary(box);
  renderStage(box);
@@ -253,7 +262,7 @@ function renderSetup(box){
  $('#g-close').onclick=close;
 }
 function renderStage(box){
- const ex=curEx(),set=curSet(),p=state.prefs;
+ const ex=curEx(),set=curSet(),p=curPlan();
  const totalSets=curItem().sets.length;
  box.innerHTML=`<div class="guided-inner">
   <p class="guided-kicker">${esc(state.routine.nombre)} · Ejercicio ${state.exIdx+1} de ${state.workout.items.length}</p>
@@ -268,7 +277,7 @@ function renderStage(box){
    <button class="btn big" id="g-mute">${Music.muted?'🔇 Música':'🎵 Música'}</button>
    <button class="btn danger big" id="g-finish">Terminar</button>
   </div>
-  <p class="hint">Ritmo ${p.up} s subiendo · ${p.down} s bajando · Descanso ${p.rest/60} min · Serie ${state.setIdx+1} de ${totalSets}</p>
+  <p class="hint">Ritmo ${p.up} s subiendo · ${p.down} s bajando · Descanso ${restLabel(p.rest)} · Serie ${state.setIdx+1} de ${totalSets}</p>
  </div>`;
  $('#g-weight').oninput=e=>{curSet().weight=e.target.value;saveGuidedDraft()};
  $('#g-reps').oninput=e=>{curSet().reps=Math.max(1,+e.target.value||1);saveGuidedDraft();paintStage()};
@@ -333,7 +342,7 @@ function startReady(first){
 }
 function startSet(){
  state.phase='work';state.rep=1;state.repPhase='up';
- state.endsAt=Date.now()+state.prefs.up*1000;
+ state.endsAt=Date.now()+curPlan().up*1000;
  render();
  speak(numWord(1),{interrupt:true,rate:1.05});beep(880,.15);
  state.raf=requestAnimationFrame(loop);
@@ -342,12 +351,12 @@ function nextRepPhase(){
  const set=curSet();
  if(state.repPhase==='up'){
   state.repPhase='down';
-  state.endsAt=Date.now()+state.prefs.down*1000;
+  state.endsAt=Date.now()+curPlan().down*1000;
   beep(520,.12,.12);paintStage();
  }else{
   if(state.rep>=+set.reps)return endSet(false);
   state.rep++;state.repPhase='up';
-  state.endsAt=Date.now()+state.prefs.up*1000;
+  state.endsAt=Date.now()+curPlan().up*1000;
   speak(numWord(state.rep),{rate:1.05});beep(880,.15);paintStage();
  }
  state.raf=requestAnimationFrame(loop);
@@ -360,10 +369,11 @@ function endSet(skipped){
  saveGuidedDraft();
  const nx=nextInfo();
  if(!nx){speak('Última serie terminada. Entreno completado.',{interrupt:true});vibrate([200,100,200,100,400]);return finishToSummary()}
- speak(skipped?'Serie saltada. Descanso.':'Serie terminada. Descanso de '+(state.prefs.rest/60)+' minuto'+(state.prefs.rest>60?'s':'')+'.',{interrupt:true});
+ const restSec=curPlan().rest;
+ speak(skipped?'Serie saltada. Descanso.':'Serie terminada. Descanso de '+(restSec>=60?(restSec/60).toString().replace('.',',')+' minutos':restSec+' segundos')+'.',{interrupt:true});
  vibrate([200,100,200]);
  state.phase='rest';state.paused=false;state.lastAnnounced=-1;
- state.endsAt=Date.now()+state.prefs.rest*1000;
+ state.endsAt=Date.now()+restSec*1000;
  render();
  state.raf=requestAnimationFrame(loop);
 }
@@ -378,7 +388,7 @@ function advanceAfterRest(){
  startReady(false);
 }
 function togglePause(){
- if(!state||state.phase==='setup'||state.phase==='summary')return;
+ if(!state||['setup','summary','loading','plan'].includes(state.phase))return;
  if(state.paused){
   state.paused=false;state.endsAt=Date.now()+state.remaining;
   $('#g-pause').textContent='⏸ Pausa';Music.play();speak('Seguimos.',{interrupt:true});
@@ -427,6 +437,172 @@ function renderSummary(box){
  $('#g-discard').onclick=()=>{if(confirm('¿Salir sin guardar? El borrador se conserva para seguirlo luego.'))close()};
 }
 
+
+/* ---------- La IA organiza mi entreno (Gemini) ---------- */
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const roundHalf=v=>Math.round(v*2)/2;
+function daysSince(iso){
+ if(!iso)return null;
+ const d=Math.floor((Date.now()-new Date(iso).getTime())/86400000);
+ return isFinite(d)?Math.max(0,d):null;
+}
+function repsRange(ex){
+ const m=String(ex?.reps||'').match(/(\d+)\s*-\s*(\d+)/);
+ return m?[+m[1],+m[2]]:[10,15];
+}
+function fallbackItem(ex,pauseDays){
+ const last=G().lastFor(ex.id),[lo,hi]=repsRange(ex);
+ let peso=0,reps=Math.round((lo+hi)/2),series=ex.series||3,nota='Empieza ligero y con técnica limpia.';
+ if(last&&last.sets.length){
+  peso=Math.max(...last.sets.map(x=>+x.weight||0));
+  const doneReps=last.sets.map(x=>+x.reps||0).filter(Boolean);
+  const minReps=doneReps.length?Math.min(...doneReps):reps;
+  series=clamp(last.sets.length,1,6);
+  if(pauseDays!==null&&pauseDays>14){
+   peso=roundHalf(peso*.8);reps=lo;
+   nota='Vuelta tras pausa larga: peso reducido un 20 % y repeticiones bajas.';
+  }else if(minReps>=hi){
+   peso=clamp(roundHalf(peso+1),0,25);reps=lo;
+   nota='La última vez completaste el rango: un poco más de peso y repeticiones bajas.';
+  }else{
+   reps=clamp(minReps+1,5,20);
+   nota='Mismo peso que la última vez, buscando una repetición más.';
+  }
+ }
+ const rest=(pauseDays!==null&&pauseDays>14)||['Pierna','Espalda','Glúteo'].includes(ex.grupo)?120:90;
+ return{id:ex.id,peso:clamp(roundHalf(+peso||0),0,25),series:clamp(Math.round(series)||3,1,6),
+  repeticiones:clamp(Math.round(reps)||12,5,20),ritmoSubida:2,ritmoBajada:3,descansoSegundos:rest,nota};
+}
+function fallbackPlan(routine,reason){
+ const sessions=G().getSessions();
+ const pauseDays=sessions.length?daysSince(sessions[sessions.length-1].date):null;
+ return{mensaje:`Gemini no ha podido organizarlo${reason?' ('+reason+')':''}. He aplicado la organización automática prudente con tus últimos pesos.`,
+  ejercicios:routine.ejercicios.map(id=>fallbackItem(G().byId(id),pauseDays))};
+}
+function sanitizePlan(data,routine){
+ if(!data||!Array.isArray(data.ejercicios))throw new Error('respuesta sin ejercicios');
+ const queues={};
+ data.ejercicios.forEach(e=>{if(e&&e.id){(queues[e.id]=queues[e.id]||[]).push(e)}});
+ const sessions=G().getSessions();
+ const pauseDays=sessions.length?daysSince(sessions[sessions.length-1].date):null;
+ let matched=0;
+ const ejercicios=routine.ejercicios.map(id=>{
+  const ex=G().byId(id),raw=queues[id]&&queues[id].shift();
+  if(!raw)return fallbackItem(ex,pauseDays);
+  matched++;
+  return{id,
+   peso:clamp(roundHalf(+raw.peso||0),0,25),
+   series:clamp(Math.round(+raw.series)||ex.series||3,1,6),
+   repeticiones:clamp(Math.round(+raw.repeticiones)||12,5,20),
+   ritmoSubida:clamp(roundHalf(+raw.ritmoSubida)||2,1,5),
+   ritmoBajada:clamp(roundHalf(+raw.ritmoBajada)||3,1,5),
+   descansoSegundos:clamp(Math.round(+raw.descansoSegundos)||90,30,240),
+   nota:String(raw.nota||'').slice(0,160)};
+ });
+ if(matched<Math.ceil(routine.ejercicios.length/2))throw new Error('respuesta incompleta');
+ return{mensaje:String(data.mensaje||'Entreno organizado. Técnica limpia y sin llegar al fallo.').slice(0,280),ejercicios};
+}
+async function askGeminiPlan(routine){
+ const sessions=G().getSessions();
+ const lastRoutine=[...sessions].reverse().find(s=>s.routineId===routine.id)||null;
+ const pauseDays=sessions.length?daysSince(sessions[sessions.length-1].date):null;
+ const ejercicios=routine.ejercicios.map(id=>{
+  const ex=G().byId(id),last=G().lastFor(id);
+  return{id,nombre:ex.nombre,grupo:ex.grupo,material:ex.material,seriesBase:ex.series,repeticionesBase:ex.reps,
+   ultimaVez:last?{fecha:last.date,series:last.sets.map(x=>({peso:+x.weight||0,repeticiones:+x.reps||0}))}:null};
+ });
+ const recientes=sessions.slice(-5).map(s=>({fecha:s.date,rutina:s.routineName,
+  ejercicios:(s.items||[]).map(i=>({nombre:G().byId(i.exerciseId)?.nombre||i.exerciseId,
+   series:i.sets.filter(x=>x.done).map(x=>({peso:+x.weight||0,repeticiones:+x.reps||0}))}))}));
+ const prompt=`Eres un entrenador personal prudente. Organiza SOLO la rutina indicada para hoy y responde ÚNICAMENTE con JSON válido, sin markdown ni texto fuera del JSON.
+Usuario: hombre de 56 años, unos 20 kg de más, objetivo perder grasa y tonificar (no hipertrofia), años de gimnasio en su juventud y unos 20 años sin entrenar. Hombro izquierdo un poco fastidiado aunque funcional. Material: mancuernas de 4 a 25 kg cada una y banco regulable, sin TRX. Reglas firmes: nada de peso por detrás de la cabeza ni remo al mentón; en elevaciones y remo el codo no pasa la altura del hombro; progresión tranquila, técnica primero, sin llegar al fallo; si hay pausa larga reduce carga. No cambies ni sustituyas ejercicios: organiza exactamente los id dados, en el mismo orden, una entrada por ejercicio aunque se repita un id.
+Perfil: ${JSON.stringify(G().getProfile())}
+Últimas medidas peso/cintura: ${JSON.stringify(G().getBody().slice(-8))}
+Días desde el último entreno: ${pauseDays===null?'sin registro':pauseDays}
+Última sesión de esta rutina: ${JSON.stringify(lastRoutine)}
+Sesiones recientes: ${JSON.stringify(recientes)}
+Rutina de hoy: ${routine.nombre}
+Ejercicios: ${JSON.stringify(ejercicios)}
+Esquema exacto de respuesta:
+{"mensaje":"ánimo y avisos breves en español","ejercicios":[{"id":"id exacto","peso":0,"series":3,"repeticiones":12,"ritmoSubida":2,"ritmoBajada":3,"descansoSegundos":90,"nota":"motivo breve"}]}
+Límites: peso entre 0 y 25 (0 si es peso corporal o primera vez muy ligera), series entre 1 y 6, repeticiones entre 5 y 20, ritmos entre 1 y 5 segundos, descansoSegundos entre 30 y 240.`;
+ const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+ let r;
+ try{
+  r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+   method:'POST',signal:ctrl.signal,
+   headers:{'content-type':'application/json','x-goog-api-key':G().getGeminiKey()},
+   body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+    generationConfig:{temperature:.3,maxOutputTokens:2048,responseMimeType:'application/json'}})});
+ }finally{clearTimeout(timer)}
+ if(!r.ok)throw new Error(r.status===429?'límite gratuito de Gemini alcanzado':'error de Gemini '+r.status);
+ const j=await r.json();
+ const txt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('').trim()
+  .replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+ if(!txt)throw new Error('Gemini no devolvió texto');
+ let data;try{data=JSON.parse(txt)}catch(e){throw new Error('Gemini devolvió un formato no válido')}
+ return sanitizePlan(data,routine);
+}
+async function organize(routineId){
+ const routine=G().allRoutines().find(r=>r.id===routineId);
+ if(!routine)return;
+ if(!routine.ejercicios.length){alert('Esta rutina no tiene ejercicios todavía. Edítala y añade alguno.');return}
+ if(!G().getGeminiKey()){
+  alert('Primero pega y guarda tu clave de Gemini en la pestaña IA. La clave se guarda solo en este dispositivo.');
+  G().show('ia');return;
+ }
+ const token={};
+ state={routine,workout:buildWorkout(routine),exIdx:0,setIdx:0,phase:'loading',plan:null,aiMessage:'',organizedBy:'',token,
+        prefs:prefs.get(),paused:false,rep:0,repPhase:'up',endsAt:0,remaining:0,raf:0,lastAnnounced:-1};
+ render();
+ $('#guided').classList.remove('hidden');
+ document.body.classList.add('guided-open');
+ let plan,by='IA';
+ try{plan=await askGeminiPlan(routine)}
+ catch(e){by='automática';plan=fallbackPlan(routine,String(e&&e.message||e).slice(0,90))}
+ if(!state||state.token!==token)return;
+ state.plan=plan.ejercicios;state.aiMessage=plan.mensaje;state.organizedBy=by;
+ state.workout=buildWorkout(routine,state.plan);state.exIdx=0;state.setIdx=0;state.phase='plan';
+ render();
+}
+function renderLoading(box){
+ box.innerHTML=`<div class="guided-inner ai-loading">
+  <div class="ai-spinner" aria-hidden="true">🤖</div>
+  <h2>La IA está organizando tu entreno</h2>
+  <p class="hint">${esc(state.routine.nombre)} · Revisando tu historial, tu hombro y cuánto hace que no entrenas…</p>
+  <button class="btn big" id="g-ai-cancel">Cancelar</button>
+ </div>`;
+ $('#g-ai-cancel').onclick=close;
+}
+function renderPlan(box){
+ const link=localStorage.getItem('myhousegym_music_link')||'';
+ const rows=state.plan.map((pl,i)=>{
+  const ex=G().byId(state.routine.ejercicios[i]);
+  return `<article class="ai-plan-item"><h3>${i+1}. ${esc(ex?.nombre||pl.id)}</h3>
+   <p><strong>${pl.series} series × ${pl.repeticiones} repeticiones</strong> · ${pl.peso?pl.peso+' kg':'peso ligero / corporal'}</p>
+   <p>Ritmo ${String(pl.ritmoSubida).replace('.',',')} s subiendo · ${String(pl.ritmoBajada).replace('.',',')} s bajando · Descanso ${restLabel(pl.descansoSegundos)}</p>
+   ${pl.nota?`<p class="ai-plan-note">${esc(pl.nota)}</p>`:''}</article>`;
+ }).join('');
+ box.innerHTML=`<div class="guided-inner">
+  <p class="guided-kicker">${state.organizedBy==='IA'?'🤖 Organizado por la IA':'Organización automática'}</p>
+  <h2>${esc(state.routine.nombre)}</h2>
+  <div class="card"><p>${esc(state.aiMessage)}</p></div>
+  <div class="ai-plan-list">${rows}</div>
+  <p class="hint" id="g-ai-music-note"></p>
+  <button class="btn primary big" id="g-ai-start">▶ Empezar guiado con música</button>
+  ${link?`<button class="btn big" id="g-ai-open-link">🎵 Abrir mi lista de música</button>`:''}
+  <button class="btn big" id="g-ai-cancel">Cancelar</button>
+ </div>`;
+ Music.load().then(()=>{const n=$('#g-ai-music-note');if(n)n.textContent=Music.tracks.length?`Música lista: ${Music.tracks.length} canción(es) en este dispositivo.`:'Sin música guardada en la aplicación: sonarán la voz y los pitidos. Puedes añadir tus archivos en Datos → Música para entrenar.'});
+ $('#g-ai-start').onclick=()=>{
+  state.prefs=Object.assign({},state.prefs,{voice:true,music:true});prefs.set(state.prefs);
+  Music.muted=false;keepAwake(true);Music.play();
+  startReady(true);
+ };
+ const ol=$('#g-ai-open-link');if(ol)ol.onclick=()=>window.open(link,'_blank','noopener');
+ $('#g-ai-cancel').onclick=close;
+}
+
 /* ---------- Música en Datos y botón en vista entreno ---------- */
 function initMusicBox(){
  const files=$('#music-files');if(!files)return;
@@ -448,13 +624,21 @@ function initMusicBox(){
   window.open(v,'_blank','noopener');
  };
 }
-const fromWorkout=$('#guided-from-workout');
-if(fromWorkout)fromWorkout.onclick=()=>{
+function routineFromWorkout(){
  const draft=G()&&G().loadDraft();
  const title=$('#workout-title')?.textContent;
- const r=G().allRoutines().find(x=>x.nombre===title)||(draft&&G().allRoutines().find(x=>x.id===draft.routineId));
+ return G().allRoutines().find(x=>x.nombre===title)||(draft&&G().allRoutines().find(x=>x.id===draft.routineId))||null;
+}
+const fromWorkout=$('#guided-from-workout');
+if(fromWorkout)fromWorkout.onclick=()=>{
+ const r=routineFromWorkout();
  if(r)open(r.id);else alert('Abre primero una rutina.');
 };
+const aiFromWorkout=$('#ai-from-workout');
+if(aiFromWorkout)aiFromWorkout.onclick=()=>{
+ const r=routineFromWorkout();
+ if(r)organize(r.id);else alert('Abre primero una rutina.');
+};
 initMusicBox();
-window.Guided={open,close};
+window.Guided={open,close,organize};
 })();

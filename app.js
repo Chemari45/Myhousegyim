@@ -56,7 +56,7 @@ function exerciseCard(ex,extra=''){
 function routineCard(r,customRoutine=false){
  const names=r.ejercicios.map(id=>byId(id)?.nombre).filter(Boolean);
  return `<article class="routine"><p class="meta">${esc(r.tipo||'Rutina propia')}</p><h3>${esc(r.nombre)}</h3><div class="chips">${names.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>
- <button class="btn primary" data-start="${esc(r.id)}">Entrenar</button><button class="btn guided-btn" data-guided="${esc(r.id)}">▶ Entrenar guiado</button>
+ <button class="btn primary" data-start="${esc(r.id)}">Entrenar</button><button class="btn guided-btn" data-guided="${esc(r.id)}">▶ Entrenar guiado</button><button class="btn ai-plan-btn" data-aiplan="${esc(r.id)}">🤖 La IA organiza mi entreno</button>
  ${customRoutine?`<button class="btn" data-edit="${esc(r.id)}">Editar</button><button class="btn danger" data-delete="${esc(r.id)}">Borrar</button>`:''}
  <div id="edit-${esc(r.id)}"></div></article>`;
 }
@@ -71,6 +71,7 @@ function routineTile(r){
   <span class="tile-shade"></span>
   <button class="tile-main" data-start="${esc(r.id)}" aria-label="Entrenar ${esc(label)}"><span class="tile-text"><span class="tile-kind">${esc(r.tipo||'')}</span><strong>${esc(label)}</strong><span class="tile-count">${r.ejercicios.length} ejercicios · tocar para entrenar</span></span></button>
   <button class="tile-guided" data-guided="${esc(r.id)}" aria-label="Entrenar guiado ${esc(label)}">▶ Guiado</button>
+  <button class="tile-ai" data-aiplan="${esc(r.id)}" aria-label="La IA organiza mi entreno ${esc(label)}">🤖 La IA organiza mi entreno</button>
  </article>`;
 }
 function allRoutines(){return [...BASE,...custom]}
@@ -79,6 +80,7 @@ function renderRoutines(){
  $('#custom-routines').innerHTML=custom.length?custom.map(r=>routineCard(r,true)).join(''):'<p class="hint">Todavía no tienes rutinas propias.</p>';
  $$('[data-start]').forEach(b=>b.onclick=()=>startWorkout(b.dataset.start));
  $$('[data-guided]').forEach(b=>b.onclick=()=>{if(window.Guided)Guided.open(b.dataset.guided)});
+ $$('[data-aiplan]').forEach(b=>b.onclick=()=>{if(window.Guided)Guided.organize(b.dataset.aiplan)});
  renderResume();
  $$('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('¿Borrar esta rutina propia?')){custom=custom.filter(r=>r.id!==b.dataset.delete);store.set('routines',custom);renderRoutines()}});
  $$('[data-edit]').forEach(b=>b.onclick=()=>editRoutine(b.dataset.edit));
@@ -261,6 +263,6 @@ window.__gymApply=function(){sessions=store.get('sessions',[]);custom=store.get(
 
 /* Puente interno para el modo guiado (guided.js) */
 window.__gym={byId,lastFor,proposal,allRoutines,show,renderRoutines,saveDraft,loadDraft,renderResume,
- getSessions:()=>sessions,
+ getSessions:()=>sessions,getProfile:()=>profile,getBody:()=>body,getGeminiKey:()=>geminiKey.get(),
  saveGuidedSession(w){sessions.push(JSON.parse(JSON.stringify(w)));store.set('sessions',sessions);workout=null;saveDraft();localStorage.removeItem('myhousegym_guided_draft');renderResume();renderRoutines()},
  setWorkout(w){workout=w;saveDraft()}};
