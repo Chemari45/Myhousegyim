@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b1220">
 <meta name="description" content="Entrenamiento en casa con mancuernas y banco: rutinas, técnica, progresión e historial.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <header>
@@ -20,6 +20,7 @@
   <button data-view="biblioteca">Ejercicios</button>
   <button data-view="historial">Historial</button>
   <button data-view="peso">Peso</button>
+  <button data-view="ia">IA</button>
   <button data-view="datos">Datos</button>
 </nav>
 <main>
@@ -99,6 +100,25 @@
     <div id="body-list"></div>
   </section>
 
+  <section id="view-ia" class="hidden">
+    <h2>Entrenador con IA (Gemini)</h2>
+    <div class="card">
+      <label>Clave de Gemini <input id="gemini-key" type="password" placeholder="AQ.… o AIza…" autocomplete="off"></label>
+      <button id="save-gemini-key" class="btn">Guardar clave en este móvil</button>
+      <p class="hint">La clave se guarda solo en este dispositivo y se envía únicamente a Google al consultar. Con la capa gratuita, Google puede usar lo que envíes para mejorar sus productos.</p>
+    </div>
+    <div class="card">
+      <label>Qué quieres preguntar <textarea id="ai-question" rows="5" placeholder="Ejemplo: hoy tengo el hombro cargado y solo 30 minutos. ¿Qué entrenamiento hago con mis mancuernas y banco?"></textarea></label>
+      <div class="row">
+        <button class="btn ai-preset" data-q="Móntame el entrenamiento de hoy con mis mancuernas y banco, cuidando mi hombro izquierdo.">Entrenamiento de hoy</button>
+        <button class="btn ai-preset" data-q="Revisa mi progreso y dime qué ajustar esta semana para perder grasa sin lesionarme.">Revisar mi progreso</button>
+        <button class="btn ai-preset" data-q="Dame ideas de comidas de hoy dentro de mis calorías objetivo, con proteína suficiente.">Comidas de hoy</button>
+      </div>
+      <button id="ask-ai" class="btn primary">Preguntar a Gemini</button>
+      <div id="ai-answer" class="card hidden"></div>
+    </div>
+  </section>
+
   <section id="view-datos" class="hidden">
     <h2>Copia de seguridad</h2>
     <div class="card">
@@ -117,7 +137,7 @@
     </div>
   </section>
 </main>
-<script src="exercises.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="exercises.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

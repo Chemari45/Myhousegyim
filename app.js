@@ -204,3 +204,28 @@ $('#import-data').onchange=async e=>{
 })();
 
 renderRoutines();renderLibrary();
+
+/* Entrenador con IA (Gemini, clave solo en este dispositivo) */
+const geminiKey={get:()=>localStorage.getItem('myhousegym_gkey')||'',set:v=>localStorage.setItem('myhousegym_gkey',v)};
+if($('#gemini-key'))$('#gemini-key').value=geminiKey.get()?'••••••••••••':'';
+$('#save-gemini-key').onclick=()=>{const v=$('#gemini-key').value.trim();if(!/^(AIza[\w-]{20,}|AQ\.[\w-]{20,})$/.test(v)){alert('Esa clave no parece correcta.');return}geminiKey.set(v);$('#gemini-key').value='••••••••••••';alert('Clave guardada solo en este móvil.')};
+$$('.ai-preset').forEach(b=>b.onclick=()=>{$('#ai-question').value=b.dataset.q});
+$('#ask-ai').onclick=async()=>{
+ const q=$('#ai-question').value.trim(),box=$('#ai-answer');
+ if(!geminiKey.get()){alert('Primero pega y guarda tu clave de Gemini.');return}
+ if(!q){alert('Escribe tu pregunta.');return}
+ box.classList.remove('hidden');box.textContent='Pensando…';
+ const lastSessions=sessions.slice(-5).map(s=>({fecha:s.date,rutina:s.routineName,ejercicios:(s.items||[]).map(i=>({nombre:byId(i.exerciseId)?.nombre||i.exerciseId,series:i.sets.filter(x=>x.done).map(x=>x.weight+'kg x '+x.reps)}))}));
+ const prompt=`Eres un entrenador personal prudente para un hombre de 56 años, con unos 20 kg de más, objetivo perder grasa y tonificar (no hipertrofia), años de gimnasio en su juventud y unos 20 años sin entrenar. Hombro izquierdo un poco fastidiado aunque funcional. Material en casa: mancuernas de 4 a 25 kg cada una y banco regulable. Sin TRX. Regla firme: nada de peso por detrás de la cabeza, ni remo al mentón; en elevaciones y remo el codo no pasa la altura del hombro. Progresión tranquila, técnica primero, parar si hay dolor articular. No des diagnósticos médicos; si algo suena a lesión, recomienda ver a un profesional.
+Perfil guardado: ${JSON.stringify(profile)}
+Últimas medidas de peso/cintura: ${JSON.stringify(body.slice(-8))}
+Últimas sesiones: ${JSON.stringify(lastSessions)}
+Responde en español, concreto y aplicable hoy, con ejercicios solo de mancuernas/banco/peso corporal en casa cuando hables de entrenar.
+Pregunta: ${q}`;
+ try{
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':geminiKey.get()},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.4,maxOutputTokens:4096}})});
+  if(!r.ok){let m='';try{const j=await r.json();m=j.error?.message||''}catch(e){}throw new Error(r.status===429?'Has llegado al límite gratuito de Gemini. Espera un poco.':'Error de Gemini ('+r.status+') '+(m||''))}
+  const j=await r.json();const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+  box.textContent=txt||'Gemini no ha devuelto texto. Inténtalo otra vez.';
+ }catch(e){box.textContent=e.message||'No se pudo contactar con Gemini. Comprueba la conexión.'}
+};
