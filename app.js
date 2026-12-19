@@ -49,9 +49,21 @@ function routineCard(r,customRoutine=false){
  ${customRoutine?`<button class="btn" data-edit="${esc(r.id)}">Editar</button><button class="btn danger" data-delete="${esc(r.id)}">Borrar</button>`:''}
  <div id="edit-${esc(r.id)}"></div></article>`;
 }
+
+const TILE_LABEL={cc1:'Full Body 1',cc2:'Full Body 2',cc3:'Full Body 3',z1:'Pecho y tríceps',z2:'Espalda y bíceps',z3:'Pierna y glúteo',z4:'Hombro y abdomen'};
+const TILE_IMG={cc1:'sentadilla-goblet',cc2:'peso-muerto-rumano',cc3:'press-arnold',z1:'press-banca',z2:'remo-una-mano',z3:'bulgara',z4:'elevaciones-laterales'};
+function routineTile(r){
+ const img=byId(TILE_IMG[r.id])?.img1||r.ejercicios.map(id=>byId(id)?.img1).find(Boolean)||'';
+ const label=TILE_LABEL[r.id]||r.nombre;
+ return `<button class="tile" data-start="${esc(r.id)}" aria-label="Entrenar ${esc(label)}">
+  ${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}
+  <span class="tile-shade"></span>
+  <span class="tile-text"><span class="tile-kind">${esc(r.tipo||'')}</span><strong>${esc(label)}</strong><span class="tile-count">${r.ejercicios.length} ejercicios · tocar para entrenar</span></span>
+ </button>`;
+}
 function allRoutines(){return [...BASE,...custom]}
 function renderRoutines(){
- $('#routines').innerHTML=BASE.map(r=>routineCard(r)).join('');
+ $('#routines').innerHTML=BASE.map(r=>routineTile(r)).join('');
  $('#custom-routines').innerHTML=custom.length?custom.map(r=>routineCard(r,true)).join(''):'<p class="hint">Todavía no tienes rutinas propias.</p>';
  $$('[data-start]').forEach(b=>b.onclick=()=>startWorkout(b.dataset.start));
  $$('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('¿Borrar esta rutina propia?')){custom=custom.filter(r=>r.id!==b.dataset.delete);store.set('routines',custom);renderRoutines()}});
@@ -136,7 +148,7 @@ function chartSvg(points,label){
  const w=640,h=220,p=34,vals=points.map(x=>x.value),min=Math.min(...vals),max=Math.max(...vals),range=(max-min)||1;
  const xy=points.map((x,i)=>[p+i*(w-2*p)/(points.length-1),h-p-((x.value-min)/range)*(h-2*p)]);
  const line=xy.map(x=>x.join(',')).join(' ');
- return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><polyline points="${line}" fill="none" stroke="#e8a33d" stroke-width="4"/>${xy.map(x=>`<circle cx="${x[0]}" cy="${x[1]}" r="5" fill="#fff"/>`).join('')}<text x="${p}" y="22" fill="#eef2f7" font-size="16">${esc(label)} · máx ${max} · mín ${min}</text></svg>`;
+ return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><polyline points="${line}" fill="none" stroke="#ff2a2a" stroke-width="4"/>${xy.map(x=>`<circle cx="${x[0]}" cy="${x[1]}" r="5" fill="#fff"/>`).join('')}<text x="${p}" y="22" fill="#eef2f7" font-size="16">${esc(label)} · máx ${max} · mín ${min}</text></svg>`;
 }
 function renderHistory(){
  $('#history-exercise').innerHTML=EX.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
