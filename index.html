@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My House Gym</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Entrenamiento en casa con mancuernas y banco: rutinas, técnica, progresión e historial.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<header>
+  <h1>My House Gym</h1>
+  <p>Pesas en casa con mancuernas y banco. Objetivo: perder grasa, tonificar y cuidar el hombro.</p>
+  <button id="update-btn" class="update-btn ok" title="Comprobar actualizaciones">● Actualizado</button>
+</header>
+<nav>
+  <button data-view="inicio" class="on">Inicio</button>
+  <button data-view="biblioteca">Ejercicios</button>
+  <button data-view="historial">Historial</button>
+  <button data-view="peso">Peso</button>
+  <button data-view="datos">Datos</button>
+</nav>
+<main>
+  <section id="view-inicio">
+    <div class="card safety"><strong>Empieza suave.</strong> Revisión médica recomendada antes de entrenar fuerte. Si un ejercicio duele en la articulación, para y usa la alternativa suave. Nada de peso por detrás de la cabeza.</div>
+    <h2>Rutinas hechas</h2>
+    <div id="routines"></div>
+    <h2>Mis rutinas</h2>
+    <div id="custom-routines"></div>
+    <div class="card">
+      <h3>Crear rutina propia</h3>
+      <label>Nombre <input id="new-routine-name" placeholder="Mi rutina de lunes"></label>
+      <button id="create-routine" class="btn primary">Crear rutina</button>
+    </div>
+  </section>
+
+  <section id="view-biblioteca" class="hidden">
+    <h2>Biblioteca de ejercicios</h2>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Buscar ejercicio">
+      <select id="group-filter"></select>
+    </div>
+    <p id="exercise-count" class="hint"></p>
+    <div id="exercise-list"></div>
+  </section>
+
+  <section id="view-entreno" class="hidden">
+    <button id="back-home" class="btn">← Volver</button>
+    <h2 id="workout-title"></h2>
+    <p class="hint">Apunta peso y repeticiones por serie. La propuesta de hoy es orientativa: puedes ignorarla.</p>
+    <label>Descanso entre series
+      <select id="rest-seconds"><option value="45">45 s</option><option value="60" selected>60 s</option><option value="90">90 s</option><option value="120">120 s</option></select>
+    </label>
+    <div id="timer" class="timer hidden"></div>
+    <div id="workout-list"></div>
+    <button id="save-session" class="btn primary big">Guardar sesión</button>
+  </section>
+
+  <section id="view-historial" class="hidden">
+    <h2>Historial</h2>
+    <div class="card">
+      <h3>Evolución por ejercicio</h3>
+      <select id="history-exercise"></select>
+      <div id="history-chart"></div>
+      <p id="history-pr" class="hint"></p>
+    </div>
+    <h3>Récords personales</h3>
+    <div id="prs"></div>
+    <h3>Sesiones pasadas</h3>
+    <div id="sessions"></div>
+  </section>
+
+  <section id="view-peso" class="hidden">
+    <h2>Peso corporal y cintura</h2>
+    <div class="card">
+      <label>Fecha <input id="body-date" type="date"></label>
+      <label>Peso (kg) <input id="body-weight" type="number" step="0.1" min="0" placeholder="92,5"></label>
+      <label>Cintura (cm) <input id="body-waist" type="number" step="0.5" min="0" placeholder="108"></label>
+      <button id="save-body" class="btn primary">Guardar medida</button>
+    </div>
+    <div id="body-chart" class="card"></div>
+    <div id="body-list"></div>
+  </section>
+
+  <section id="view-datos" class="hidden">
+    <h2>Copia de seguridad</h2>
+    <div class="card">
+      <p>Tus datos se guardan solo en este dispositivo.</p>
+      <button id="export-data" class="btn primary">Exportar copia (JSON)</button>
+      <label class="file-label">Importar copia <input id="import-data" type="file" accept=".json,application/json"></label>
+    </div>
+    <div class="card">
+      <h3>Reglas de la casa</h3>
+      <ul>
+        <li>Mancuernas de 4 a 25 kg y banco regulable. Sin depender del TRX.</li>
+        <li>Nada de peso por detrás de la cabeza.</li>
+        <li>En elevaciones y remo, el codo no pasa la altura del hombro.</li>
+        <li>Progresión tranquila: primero repeticiones, luego peso.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<script src="exercises.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

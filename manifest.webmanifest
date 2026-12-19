@@ -1,0 +1,19 @@
+{
+ "background_color": "#0b1220",
+ "description": "Entrenamiento en casa con mancuernas y banco: rutinas, técnica, progresión e historial.",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ],
+ "lang": "es",
+ "name": "My House Gym",
+ "scope": "./",
+ "short_name": "My House Gym",
+ "start_url": "./",
+ "theme_color": "#0b1220"
+}
