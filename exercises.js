@@ -5,7 +5,7 @@ window.EJERCICIOS=[
   "grupo": "Pecho",
   "material": "Mancuernas + banco",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Omóplatos juntos y pegados al banco",
    "Codos a unos 45° del tronco",
@@ -24,7 +24,7 @@ window.EJERCICIOS=[
   "grupo": "Pecho",
   "material": "Mancuernas + banco inclinado",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Inclinación suave, no pronunciada",
    "Muñecas rectas sobre los codos",
@@ -43,7 +43,7 @@ window.EJERCICIOS=[
   "grupo": "Pecho",
   "material": "Mancuernas",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Codos apoyan suave en el suelo",
    "Agarre neutro si molesta el hombro",
@@ -138,7 +138,7 @@ window.EJERCICIOS=[
   "grupo": "Espalda",
   "material": "Mancuerna + banco",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Espalda plana, cuello neutro",
    "Codo pegado al cuerpo hacia la cadera",
@@ -158,7 +158,7 @@ window.EJERCICIOS=[
   "grupo": "Espalda",
   "material": "Mancuernas + banco inclinado",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Pecho apoyado en el banco",
    "Codos pegados, hacia la cadera",
@@ -177,7 +177,7 @@ window.EJERCICIOS=[
   "grupo": "Espalda",
   "material": "Mancuernas",
   "series": 3,
-  "reps": "10-12",
+  "reps": "8-12",
   "claves": [
    "Cadera atrás, espalda plana",
    "Codos pegados hacia la cadera",
@@ -196,7 +196,7 @@ window.EJERCICIOS=[
   "grupo": "Espalda",
   "material": "Mancuernas",
   "series": 3,
-  "reps": "10-12",
+  "reps": "8-12",
   "claves": [
    "Cadera atrás, rodillas casi fijas",
    "Mancuernas pegadas a las piernas",
@@ -253,15 +253,15 @@ window.EJERCICIOS=[
   "grupo": "Hombro",
   "material": "Mancuernas + banco",
   "series": 3,
-  "reps": "10-12",
+  "reps": "8-12",
   "claves": [
    "Por delante, nunca tras la cabeza",
    "Agarre neutro si molesta",
    "Abdomen firme, sin arquear"
   ],
   "error": "Arquear la lumbar para empujar",
-  "alternativa": "Press Arnold ligero",
-  "altId": "press-arnold",
+  "alternativa": "Elevaciones laterales ligeras, sin pasar la altura del hombro",
+  "altId": "elevaciones-laterales",
   "gif": "",
   "img1": "https://cdn.jsdelivr.net/npm/@repdb/exercises@2026.11.1/images/flat/dumbbell-shoulder-press-start.webp",
   "img2": "https://cdn.jsdelivr.net/npm/@repdb/exercises@2026.11.1/images/flat/dumbbell-shoulder-press-peak.webp"
@@ -272,7 +272,7 @@ window.EJERCICIOS=[
   "grupo": "Hombro",
   "material": "Mancuernas + banco",
   "series": 3,
-  "reps": "10-12",
+  "reps": "8-12",
   "claves": [
    "Gira las palmas al subir",
    "Recorrido cómodo y controlado",
@@ -355,8 +355,8 @@ window.EJERCICIOS=[
    "Sin balancear el tronco"
   ],
   "error": "Subir por encima de la cabeza con impulso",
-  "alternativa": "Press militar ligero",
-  "altId": "press-militar",
+  "alternativa": "Elevaciones laterales ligeras",
+  "altId": "elevaciones-laterales",
   "gif": "",
   "img1": "https://cdn.jsdelivr.net/npm/@repdb/exercises@2026.11.1/images/flat/dumbbell-front-raise-start.webp",
   "img2": "https://cdn.jsdelivr.net/npm/@repdb/exercises@2026.11.1/images/flat/dumbbell-front-raise-peak.webp"
@@ -367,7 +367,7 @@ window.EJERCICIOS=[
   "grupo": "Bíceps",
   "material": "Mancuernas",
   "series": 3,
-  "reps": "10-15",
+  "reps": "10-12",
   "claves": [
    "Codos pegados al cuerpo",
    "Sube sin balancear",
@@ -386,7 +386,7 @@ window.EJERCICIOS=[
   "grupo": "Bíceps",
   "material": "Mancuernas",
   "series": 3,
-  "reps": "10-15",
+  "reps": "10-12",
   "claves": [
    "Palmas enfrentadas",
    "Codos quietos",
@@ -443,7 +443,7 @@ window.EJERCICIOS=[
   "grupo": "Tríceps",
   "material": "Mancuernas + banco",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Codos apuntando al techo y quietos",
    "Baja junto a la cabeza con control",
@@ -462,7 +462,7 @@ window.EJERCICIOS=[
   "grupo": "Tríceps",
   "material": "Mancuernas + banco",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Mancuernas juntas sobre el pecho",
    "Codos pegados al cuerpo",
@@ -519,7 +519,7 @@ window.EJERCICIOS=[
   "grupo": "Pierna",
   "material": "Mancuerna",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Mancuerna pegada al pecho",
    "Rodillas en línea con los pies",
@@ -557,7 +557,7 @@ window.EJERCICIOS=[
   "grupo": "Pierna",
   "material": "Mancuernas",
   "series": 3,
-  "reps": "10-12 por pierna",
+  "reps": "8-12 por pierna",
   "claves": [
    "Paso amplio y tronco recto",
    "Rodilla en línea con el pie",
@@ -652,7 +652,7 @@ window.EJERCICIOS=[
   "grupo": "Glúteo",
   "material": "Banco + mancuerna",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Espalda alta en el banco",
    "Mentón hacia el pecho",
@@ -860,8 +860,8 @@ window.EJERCICIOS=[
   "nombre": "Press de hombro a una mano sentado",
   "grupo": "Hombro",
   "material": "Mancuerna + banco",
-  "series": 2,
-  "reps": "10-12 por lado",
+  "series": 3,
+  "reps": "8-12",
   "claves": [
    "Por delante, agarre neutro",
    "Abdomen firme",
@@ -880,7 +880,7 @@ window.EJERCICIOS=[
   "grupo": "Pierna",
   "material": "Mancuerna",
   "series": 3,
-  "reps": "10-15",
+  "reps": "8-12",
   "claves": [
    "Pies abiertos, puntas fuera",
    "Rodillas en línea con pies",
@@ -916,86 +916,87 @@ window.EJERCICIOS=[
 window.RUTINAS_BASE=[
  {
   "id": "cc1",
-  "nombre": "Cuerpo completo · Día 1",
-  "tipo": "Cuerpo completo 3 días",
+  "nombre": "Full Body 1",
+  "tipo": "Full body · 3 días",
   "ejercicios": [
+   "sentadilla-goblet",
    "press-banca",
    "remo-una-mano",
-   "sentadilla-goblet",
-   "press-militar",
-   "curl-biceps",
-   "press-frances"
+   "peso-muerto-rumano",
+   "elevaciones-laterales",
+   "curl-biceps"
   ]
  },
  {
   "id": "cc2",
-  "nombre": "Cuerpo completo · Día 2",
-  "tipo": "Cuerpo completo 3 días",
+  "nombre": "Full Body 2",
+  "tipo": "Full body · 3 días",
   "ejercicios": [
+   "bulgara",
    "press-inclinado",
-   "peso-muerto-rumano",
-   "zancadas",
-   "remo-inclinado",
-   "elevaciones-laterales",
-   "extension-banda"
+   "remo-boca-abajo",
+   "hip-thrust",
+   "press-arnold",
+   "curl-martillo"
   ]
  },
  {
   "id": "cc3",
-  "nombre": "Cuerpo completo · Día 3",
-  "tipo": "Cuerpo completo 3 días",
+  "nombre": "Full Body 3",
+  "tipo": "Full body · 3 días",
   "ejercicios": [
-   "aperturas",
-   "remo-boca-abajo",
-   "bulgara",
-   "press-arnold",
-   "curl-martillo",
-   "press-cerrado",
-   "plancha"
+   "sentadilla-sumo",
+   "press-suelo",
+   "remo-inclinado",
+   "pajaros",
+   "curl-inclinado",
+   "press-frances",
+   "dead-bug"
   ]
  },
  {
   "id": "z1",
-  "nombre": "Pecho y tríceps",
-  "tipo": "Por zonas 4 días",
+  "nombre": "Zona 1 · Pecho y tríceps",
+  "tipo": "Por zonas · 4 días",
   "ejercicios": [
    "press-banca",
    "press-inclinado",
+   "press-suelo",
    "aperturas",
    "press-cerrado",
-   "press-frances"
+   "extension-banda"
   ]
  },
  {
   "id": "z2",
-  "nombre": "Espalda y bíceps",
-  "tipo": "Por zonas 4 días",
+  "nombre": "Zona 2 · Espalda y bíceps",
+  "tipo": "Por zonas · 4 días",
   "ejercicios": [
    "remo-una-mano",
+   "remo-boca-abajo",
    "remo-inclinado",
-   "peso-muerto-rumano",
    "curl-biceps",
-   "curl-martillo",
-   "curl-concentrado"
+   "curl-inclinado",
+   "curl-martillo"
   ]
  },
  {
   "id": "z3",
-  "nombre": "Pierna y glúteo",
-  "tipo": "Por zonas 4 días",
+  "nombre": "Zona 3 · Pierna y glúteo",
+  "tipo": "Por zonas · 4 días",
   "ejercicios": [
    "sentadilla-goblet",
-   "zancadas",
    "bulgara",
    "peso-muerto-rumano",
-   "puente-gluteo",
+   "hip-thrust",
+   "zancadas",
    "gemelo"
   ]
  },
  {
   "id": "z4",
-  "nombre": "Hombro y abdomen",
-  "tipo": "Por zonas 4 días",
+  "nombre": "Zona 4 · Hombro y abdomen",
+  "tipo": "Por zonas · 4 días",
   "ejercicios": [
    "press-militar",
    "elevaciones-laterales",
