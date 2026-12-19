@@ -6,7 +6,7 @@ const store={
  get(k,d){try{const v=localStorage.getItem('myhousegym_'+k);return v?JSON.parse(v):d}catch(e){return d}},
  set(k,v){localStorage.setItem('myhousegym_'+k,JSON.stringify(v))}
 };
-let sessions=store.get('sessions',[]), custom=store.get('routines',[]), body=store.get('body',[]);
+let sessions=store.get('sessions',[]), custom=store.get('routines',[]), body=store.get('body',[]), profile=store.get('profile',{});
 let workout=null, timerInt=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtDate=iso=>new Date(iso).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
@@ -152,26 +152,37 @@ function renderHistory(){
  $('#prs').innerHTML=Object.keys(prs).length?Object.entries(prs).map(([id,w])=>`<div class="card"><strong>${esc(byId(id)?.nombre||id)}</strong>: ${w} kg</div>`).join(''):'<p class="hint">Aún no hay récords.</p>';
  $('#sessions').innerHTML=sessions.length?[...sessions].reverse().map(s=>`<article class="session"><h3>${esc(s.routineName)}</h3><p class="meta">${fmtDate(s.date)}</p>${(s.items||[]).map(i=>`<p><strong>${esc(byId(i.exerciseId)?.nombre||i.exerciseId)}</strong>: ${i.sets.filter(x=>x.done).map(x=>`${x.weight||0} kg × ${x.reps||0}`).join(' · ')||'sin series hechas'}</p>`).join('')}</article>`).join(''):'<p class="hint">Todavía no hay sesiones guardadas.</p>';
 }
+function renderCalories(){
+ const h=+profile.height||0,w=+profile.weight||(+[...body].reverse().find(b=>b.weight)?.weight||0),age=+profile.age||56,act=+profile.activity||1.55;
+ $('#profile-height').value=h||'';$('#profile-weight').value=w||'';$('#profile-age').value=age;$('#profile-activity').value=String(act);
+ if(!h||!w){$('#calories').innerHTML='<p class="hint">Pon tu altura y tu peso actual para calcular tus calorías aproximadas.</p>';return}
+ const bmi=w/((h/100)**2),bmr=10*w+6.25*h-5*age+5,tdee=bmr*act,target=Math.max(1500,Math.round((tdee-450)/10)*10),protein=Math.round(w*1.6);
+ $('#calories').innerHTML=`<div class="card"><p><strong>IMC aproximado:</strong> ${bmi.toFixed(1).replace('.',',')}</p><p><strong>Gasto en reposo:</strong> ${Math.round(bmr)} kcal/día</p><p><strong>Gasto total estimado:</strong> ${Math.round(tdee)} kcal/día</p><p><strong>Objetivo para perder grasa:</strong> unas <strong>${target} kcal/día</strong> (déficit suave de unas 450 kcal, ritmo orientativo de 0,4-0,5 kg por semana)</p><p><strong>Proteína orientativa:</strong> ${protein} g/día para cuidar el músculo mientras pierdes grasa.</p></div>`;
+}
 function renderBody(){
- $('#body-date').value=new Date().toISOString().slice(0,10);
+ $('#body-date').value=new Date().toISOString().slice(0,10);renderCalories();
  const pts=body.filter(b=>b.weight).map(b=>({date:b.date,value:+b.weight}));
  $('#body-chart').innerHTML='<h3>Tendencia de peso</h3>'+chartSvg(pts,'Peso corporal (kg)');
- $('#body-list').innerHTML=body.length?[...body].reverse().map(b=>`<div class="card"><strong>${fmtDate(b.date)}</strong> · ${b.weight?esc(b.weight)+' kg':''} ${b.waist?'· cintura '+esc(b.waist)+' cm':''}</div>`).join(''):'<p class="hint">Sin medidas todavía.</p>';
+ $('#body-list').innerHTML=body.length?'<h3>Tabla de seguimiento</h3><div class="card"><table><thead><tr><th>Fecha</th><th>Peso</th><th>Cambio</th><th>Cintura</th></tr></thead><tbody>'+[...body].reverse().map((b,i,arr)=>{const prev=arr[i+1];const ch=b.weight&&prev?.weight?((+b.weight-+prev.weight)>0?'+':'')+(+b.weight-+prev.weight).toFixed(1).replace('.',',')+' kg':'—';return `<tr><td>${fmtDate(b.date)}</td><td>${b.weight?esc(b.weight)+' kg':'—'}</td><td>${ch}</td><td>${b.waist?esc(b.waist)+' cm':'—'}</td></tr>`}).join('')+'</tbody></table></div>':'<p class="hint">Sin medidas todavía.</p>';
 }
+$('#save-profile').onclick=()=>{
+ profile={height:$('#profile-height').value,weight:$('#profile-weight').value,age:$('#profile-age').value,activity:$('#profile-activity').value};
+ store.set('profile',profile);renderCalories();
+};
 $('#save-body').onclick=()=>{
  const date=$('#body-date').value||new Date().toISOString().slice(0,10),weight=$('#body-weight').value,waist=$('#body-waist').value;
  if(!weight&&!waist){alert('Pon peso o cintura.');return}
- body.push({date,weight,waist});body.sort((a,b)=>a.date.localeCompare(b.date));store.set('body',body);renderBody();
+ body.push({date,weight,waist});body.sort((a,b)=>a.date.localeCompare(b.date));store.set('body',body);if(weight){profile.weight=weight;store.set('profile',profile)}renderBody();
 };
 $('#export-data').onclick=()=>{
- const data={app:'myhousegym',version:1,exported:new Date().toISOString(),sessions,routines:custom,body};
+ const data={app:'myhousegym',version:1,exported:new Date().toISOString(),sessions,routines:custom,body,profile};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='my-house-gym-copia.json';a.click();URL.revokeObjectURL(a.href);
 };
 $('#import-data').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{const data=JSON.parse(await f.text());if(data.app!=='myhousegym')throw new Error('formato');
-  sessions=data.sessions||[];custom=data.routines||[];body=data.body||[];
-  store.set('sessions',sessions);store.set('routines',custom);store.set('body',body);renderRoutines();alert('Copia importada.');
+  sessions=data.sessions||[];custom=data.routines||[];body=data.body||[];profile=data.profile||{};
+  store.set('sessions',sessions);store.set('routines',custom);store.set('body',body);store.set('profile',profile);renderRoutines();alert('Copia importada.');
  }catch(err){alert('Ese archivo no es una copia válida de My House Gym.')}
 };
 

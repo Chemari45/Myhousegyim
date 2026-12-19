@@ -16,3 +16,5 @@ label{display:block;margin:12px 0;color:#d7e1ee;font-weight:650}input,select,tex
 .timer{position:sticky;top:74px;z-index:15;text-align:center;font-size:34px;font-weight:900;background:#e8a33d;color:#171006;border-radius:18px;padding:16px;margin:14px 0}
 svg{width:100%;height:auto;background:#0d1729;border-radius:14px}.file-label{background:#182a47;border:1px solid #355078;border-radius:14px;padding:14px;cursor:pointer}.file-label input{border:0;padding:8px 0}
 @media(max-width:640px){header{padding-right:150px}header h1{font-size:29px}.update-btn{font-size:13px;padding:8px 11px}.filters{grid-template-columns:1fr}.set-row{grid-template-columns:48px 1fr 1fr 58px}nav button{min-width:82px;font-size:15px}}
+
+table{width:100%;border-collapse:collapse}th,td{padding:9px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.14)}

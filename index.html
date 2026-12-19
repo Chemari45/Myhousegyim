@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b1220">
 <meta name="description" content="Entrenamiento en casa con mancuernas y banco: rutinas, técnica, progresión e historial.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
 <header>
@@ -73,7 +73,22 @@
   </section>
 
   <section id="view-peso" class="hidden">
-    <h2>Peso corporal y cintura</h2>
+    <h2>Peso, altura y calorías</h2>
+    <div class="card">
+      <h3>Tu perfil</h3>
+      <label>Altura (cm) <input id="profile-height" type="number" min="100" max="230" placeholder="175"></label>
+      <label>Peso actual (kg) <input id="profile-weight" type="number" step="0.1" min="30" placeholder="95"></label>
+      <label>Edad <input id="profile-age" type="number" min="14" max="100" value="56"></label>
+      <label>Actividad diaria <select id="profile-activity">
+        <option value="1.2">Poco movimiento</option>
+        <option value="1.375">Ligera: paseos y 1-3 entrenos</option>
+        <option value="1.55" selected>Moderada: trabajo activo y 3-5 entrenos</option>
+        <option value="1.725">Alta: trabajo físico y 6-7 entrenos</option>
+      </select></label>
+      <button id="save-profile" class="btn primary">Guardar perfil y calcular</button>
+      <div id="calories"></div>
+      <p class="hint">Recuento aproximado para orientarte, no una dieta médica. Si tienes alguna enfermedad o tomas medicación, coméntalo con tu médico.</p>
+    </div>
     <div class="card">
       <label>Fecha <input id="body-date" type="date"></label>
       <label>Peso (kg) <input id="body-weight" type="number" step="0.1" min="0" placeholder="92,5"></label>
@@ -102,7 +117,7 @@
     </div>
   </section>
 </main>
-<script src="exercises.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="exercises.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
