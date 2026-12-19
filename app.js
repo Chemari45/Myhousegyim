@@ -8,6 +8,17 @@ const store={
 };
 let sessions=store.get('sessions',[]), custom=store.get('routines',[]), body=store.get('body',[]), profile=store.get('profile',{});
 let workout=null, timerInt=null;
+function saveDraft(){try{if(workout)localStorage.setItem('myhousegym_draft',JSON.stringify(workout));else localStorage.removeItem('myhousegym_draft')}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem('myhousegym_draft')||'null');return d&&d.items&&d.items.length?d:null}catch(e){return null}}
+function renderResume(){
+ const box=document.getElementById('resume-box');if(!box)return;
+ const d=loadDraft();
+ if(!d){box.innerHTML='';return}
+ const done=d.items.reduce((n,i)=>n+i.sets.filter(x=>x.done).length,0);
+ box.innerHTML=`<div class="card resume-card"><h3>Entreno sin terminar</h3><p>${esc(d.routineName||'Rutina')} · ${done} serie(s) hechas · ${fmtDate(d.date)}</p><button class="btn primary" id="resume-workout">Seguir entreno</button><button class="btn danger" id="discard-draft">Descartar</button></div>`;
+ document.getElementById('resume-workout').onclick=()=>{workout=d;document.getElementById('workout-title').textContent=d.routineName||'Entreno';renderWorkout();show('entreno')};
+ document.getElementById('discard-draft').onclick=()=>{if(confirm('¿Descartar el entreno sin terminar?')){workout=null;saveDraft();localStorage.removeItem('myhousegym_guided_draft');renderResume()}};
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtDate=iso=>new Date(iso).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
 function show(view){
@@ -45,7 +56,7 @@ function exerciseCard(ex,extra=''){
 function routineCard(r,customRoutine=false){
  const names=r.ejercicios.map(id=>byId(id)?.nombre).filter(Boolean);
  return `<article class="routine"><p class="meta">${esc(r.tipo||'Rutina propia')}</p><h3>${esc(r.nombre)}</h3><div class="chips">${names.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>
- <button class="btn primary" data-start="${esc(r.id)}">Entrenar</button>
+ <button class="btn primary" data-start="${esc(r.id)}">Entrenar</button><button class="btn guided-btn" data-guided="${esc(r.id)}">▶ Entrenar guiado</button>
  ${customRoutine?`<button class="btn" data-edit="${esc(r.id)}">Editar</button><button class="btn danger" data-delete="${esc(r.id)}">Borrar</button>`:''}
  <div id="edit-${esc(r.id)}"></div></article>`;
 }
@@ -55,17 +66,20 @@ const TILE_IMG={cc1:'sentadilla-goblet',cc2:'peso-muerto-rumano',cc3:'press-arno
 function routineTile(r){
  const img=byId(TILE_IMG[r.id])?.img1||r.ejercicios.map(id=>byId(id)?.img1).find(Boolean)||'';
  const label=TILE_LABEL[r.id]||r.nombre;
- return `<button class="tile" data-start="${esc(r.id)}" aria-label="Entrenar ${esc(label)}">
+ return `<article class="tile">
   ${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}
   <span class="tile-shade"></span>
-  <span class="tile-text"><span class="tile-kind">${esc(r.tipo||'')}</span><strong>${esc(label)}</strong><span class="tile-count">${r.ejercicios.length} ejercicios · tocar para entrenar</span></span>
- </button>`;
+  <button class="tile-main" data-start="${esc(r.id)}" aria-label="Entrenar ${esc(label)}"><span class="tile-text"><span class="tile-kind">${esc(r.tipo||'')}</span><strong>${esc(label)}</strong><span class="tile-count">${r.ejercicios.length} ejercicios · tocar para entrenar</span></span></button>
+  <button class="tile-guided" data-guided="${esc(r.id)}" aria-label="Entrenar guiado ${esc(label)}">▶ Guiado</button>
+ </article>`;
 }
 function allRoutines(){return [...BASE,...custom]}
 function renderRoutines(){
  $('#routines').innerHTML=BASE.map(r=>routineTile(r)).join('');
  $('#custom-routines').innerHTML=custom.length?custom.map(r=>routineCard(r,true)).join(''):'<p class="hint">Todavía no tienes rutinas propias.</p>';
  $$('[data-start]').forEach(b=>b.onclick=()=>startWorkout(b.dataset.start));
+ $$('[data-guided]').forEach(b=>b.onclick=()=>{if(window.Guided)Guided.open(b.dataset.guided)});
+ renderResume();
  $$('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('¿Borrar esta rutina propia?')){custom=custom.filter(r=>r.id!==b.dataset.delete);store.set('routines',custom);renderRoutines()}});
  $$('[data-edit]').forEach(b=>b.onclick=()=>editRoutine(b.dataset.edit));
 }
@@ -103,7 +117,7 @@ function startWorkout(routineId){
  if(!r.ejercicios.length){alert('Esta rutina no tiene ejercicios todavía. Edítala y añade alguno.');return}
  workout={routineId:r.id,routineName:r.nombre,date:new Date().toISOString(),items:r.ejercicios.map(id=>({exerciseId:id,sets:Array.from({length:byId(id)?.series||3},()=>({weight:'',reps:'',done:false}))}))};
  $('#workout-title').textContent=r.nombre;
- renderWorkout();show('entreno');
+ saveDraft();renderWorkout();show('entreno');
 }
 function renderWorkout(){
  $('#workout-list').innerHTML=workout.items.map((item,idx)=>{
@@ -116,13 +130,13 @@ function renderWorkout(){
   return exerciseCard(ex,`<p class="hint">${esc(lastTxt)}</p><p><strong>${esc(proposal(ex))}</strong></p>${sets}
    <button class="btn danger" data-pain="${idx}">Me duele</button>`);
  }).join('');
- $$('[data-w]').forEach(inp=>inp.oninput=()=>{const[a,b]=inp.dataset.w.split(':').map(Number);workout.items[a].sets[b].weight=inp.value});
- $$('[data-r]').forEach(inp=>inp.oninput=()=>{const[a,b]=inp.dataset.r.split(':').map(Number);workout.items[a].sets[b].reps=inp.value});
- $$('[data-done]').forEach(btn=>btn.onclick=()=>{const[a,b]=btn.dataset.done.split(':').map(Number);const s=workout.items[a].sets[b];s.done=!s.done;btn.classList.toggle('on',s.done);if(s.done)startTimer(+$('#rest-seconds').value)});
+ $$('[data-w]').forEach(inp=>inp.oninput=()=>{const[a,b]=inp.dataset.w.split(':').map(Number);workout.items[a].sets[b].weight=inp.value;saveDraft()});
+ $$('[data-r]').forEach(inp=>inp.oninput=()=>{const[a,b]=inp.dataset.r.split(':').map(Number);workout.items[a].sets[b].reps=inp.value;saveDraft()});
+ $$('[data-done]').forEach(btn=>btn.onclick=()=>{const[a,b]=btn.dataset.done.split(':').map(Number);const s=workout.items[a].sets[b];s.done=!s.done;btn.classList.toggle('on',s.done);saveDraft();if(s.done)startTimer(+$('#rest-seconds').value)});
  $$('[data-pain]').forEach(btn=>btn.onclick=()=>{
   const idx=+btn.dataset.pain, ex=byId(workout.items[idx].exerciseId), alt=byId(ex.altId);
   if(alt&&confirm(`Para si hay dolor articular. ¿Sustituir por «${alt.nombre}»?`)){
-   workout.items[idx]={exerciseId:alt.id,sets:Array.from({length:alt.series||3},()=>({weight:'',reps:'',done:false}))};renderWorkout();
+   workout.items[idx]={exerciseId:alt.id,sets:Array.from({length:alt.series||3},()=>({weight:'',reps:'',done:false}))};saveDraft();renderWorkout();
   }else alert('Alternativa suave: '+ex.alternativa+'. Si duele la articulación, para ese ejercicio hoy.');
  });
 }
@@ -139,7 +153,7 @@ $('#save-session').onclick=()=>{
  if(!workout)return;
  const done=workout.items.some(i=>i.sets.some(s=>s.done));
  if(!done){alert('Marca al menos una serie como hecha antes de guardar.');return}
- sessions.push(JSON.parse(JSON.stringify(workout)));store.set('sessions',sessions);workout=null;
+ sessions.push(JSON.parse(JSON.stringify(workout)));store.set('sessions',sessions);workout=null;saveDraft();localStorage.removeItem('myhousegym_guided_draft');renderResume();
  alert('Sesión guardada.');renderRoutines();show('historial');
 };
 
@@ -244,3 +258,9 @@ Pregunta: ${q}`;
 
 /* Sincronización: refrescar en memoria lo bajado de otro dispositivo sin recargar */
 window.__gymApply=function(){sessions=store.get('sessions',[]);custom=store.get('routines',[]);body=store.get('body',[]);profile=store.get('profile',{});try{renderRoutines()}catch(e){}try{renderHistory()}catch(e){}try{renderBody()}catch(e){}};
+
+/* Puente interno para el modo guiado (guided.js) */
+window.__gym={byId,lastFor,proposal,allRoutines,show,renderRoutines,saveDraft,loadDraft,renderResume,
+ getSessions:()=>sessions,
+ saveGuidedSession(w){sessions.push(JSON.parse(JSON.stringify(w)));store.set('sessions',sessions);workout=null;saveDraft();localStorage.removeItem('myhousegym_guided_draft');renderResume();renderRoutines()},
+ setWorkout(w){workout=w;saveDraft()}};
