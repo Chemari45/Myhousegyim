@@ -38,8 +38,8 @@ function proposal(ex){
  return `Propuesta de hoy: mismo peso que la última vez (${best.weight||0} kg) y suma 1-2 repeticiones por serie.`;
 }
 function exerciseCard(ex,extra=''){
- const visual=ex.gif?`<div class="visual"><img src="${esc(ex.gif)}" alt="Animación de ${esc(ex.nombre)}" loading="lazy"></div>`
- :`<div class="visual"><strong>Técnica</strong><ul>${ex.claves.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="error"><strong>Error a evitar:</strong> ${esc(ex.error)}</p><p class="alt"><strong>Si duele el hombro:</strong> ${esc(ex.alternativa)}</p></div>`;
+ const anim=ex.img1?`<figure class="anim"><div class="anim-box"><img class="pose pose-a" src="${esc(ex.img1)}" alt="Posición inicial de ${esc(ex.nombre)}" loading="lazy">${ex.img2?`<img class="pose pose-b" src="${esc(ex.img2)}" alt="Posición final de ${esc(ex.nombre)}" loading="lazy">`:''}</div><figcaption><a href="https://repdb.co" target="_blank" rel="noopener nofollow">Exercise data by RepDB (repdb.co)</a></figcaption></figure>`:'';
+ const visual=`<div class="visual">${anim}<strong>Técnica</strong><ul>${ex.claves.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="error"><strong>Error a evitar:</strong> ${esc(ex.error)}</p><p class="alt"><strong>Si duele el hombro:</strong> ${esc(ex.alternativa)}</p></div>`;
  return `<article class="exercise"><h3>${esc(ex.nombre)}</h3><p class="meta">${esc(ex.grupo)} · ${esc(ex.material)} · ${ex.series} series × ${esc(ex.reps)}</p>${visual}${extra}</article>`;
 }
 function routineCard(r,customRoutine=false){

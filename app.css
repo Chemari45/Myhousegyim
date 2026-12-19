@@ -18,3 +18,13 @@ svg{width:100%;height:auto;background:#0d1729;border-radius:14px}.file-label{bac
 @media(max-width:640px){header{padding-right:150px}header h1{font-size:29px}.update-btn{font-size:13px;padding:8px 11px}.filters{grid-template-columns:1fr}.set-row{grid-template-columns:48px 1fr 1fr 58px}nav button{min-width:82px;font-size:15px}}
 
 table{width:100%;border-collapse:collapse}th,td{padding:9px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.14)}
+
+/* Animación RepDB: fundido cruzado entre posición inicial y final */
+.anim{margin:0 0 12px;text-align:center}
+.anim-box{position:relative;max-width:340px;margin:0 auto;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#fff}
+.anim-box .pose{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;margin:0}
+.anim-box .pose-b{opacity:0;animation:repdb-fade 2.6s ease-in-out infinite}
+@keyframes repdb-fade{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.anim-box .pose-b{animation:none;opacity:0}}
+.anim figcaption{margin-top:6px;font-size:12px;opacity:.75}
+.anim figcaption a{color:inherit}

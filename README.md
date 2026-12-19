@@ -21,3 +21,6 @@ El campo `gif` de cada ejercicio está preparado, pero vacío en esta primera ve
 ## Publicación
 
 GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/(root)`.
+
+
+Exercise data by RepDB (repdb.co) — imágenes de ejercicios del nivel gratuito de RepDB, usadas dentro de la app con crédito visible según su licencia.
