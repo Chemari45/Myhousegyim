@@ -4,7 +4,7 @@ const EX=window.EJERCICIOS||[], BASE=window.RUTINAS_BASE||[];
 const byId=id=>EX.find(e=>e.id===id);
 const store={
  get(k,d){try{const v=localStorage.getItem('myhousegym_'+k);return v?JSON.parse(v):d}catch(e){return d}},
- set(k,v){localStorage.setItem('myhousegym_'+k,JSON.stringify(v))}
+ set(k,v){localStorage.setItem('myhousegym_'+k,JSON.stringify(v));if(window.SyncApp&&['sessions','routines','body','profile'].includes(k))SyncApp.changed()}
 };
 let sessions=store.get('sessions',[]), custom=store.get('routines',[]), body=store.get('body',[]), profile=store.get('profile',{});
 let workout=null, timerInt=null;
@@ -241,3 +241,6 @@ Pregunta: ${q}`;
   box.textContent=txt||'Gemini no ha devuelto texto. Inténtalo otra vez.';
  }catch(e){box.textContent=e.message||'No se pudo contactar con Gemini. Comprueba la conexión.'}
 };
+
+/* Sincronización: refrescar en memoria lo bajado de otro dispositivo sin recargar */
+window.__gymApply=function(){sessions=store.get('sessions',[]);custom=store.get('routines',[]);body=store.get('body',[]);profile=store.get('profile',{});try{renderRoutines()}catch(e){}try{renderHistory()}catch(e){}try{renderBody()}catch(e){}};

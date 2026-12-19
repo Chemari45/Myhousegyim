@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a0a0c">
 <meta name="description" content="Entrenamiento en casa con mancuernas y banco: rutinas, técnica, progresión e historial.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 <header>
@@ -128,6 +128,7 @@
       <button id="export-data" class="btn primary">Exportar copia (JSON)</button>
       <label class="file-label">Importar copia <input id="import-data" type="file" accept=".json,application/json"></label>
     </div>
+    <div class="card" id="sync-box"></div>
     <div class="card">
       <h3>Reglas de la casa</h3>
       <ul>
@@ -139,7 +140,9 @@
     </div>
   </section>
 </main>
-<script src="exercises.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="exercises.js?v=6"></script>
+<script src="app.js?v=6"></script>
+<script>window.SYNC_CFG={prefix:'myhousegym_',file:'myhousegym.json',app:'My House Gym',keys:['sessions','routines','body','profile'],syncedLabel:'tus rutinas propias, historial de entrenamientos, peso, cintura y perfil',secretLabel:'la clave de Gemini',onApplied:function(){if(window.__gymApply)window.__gymApply()}};</script>
+<script src="sync.js?v=6"></script>
 </body>
 </html>

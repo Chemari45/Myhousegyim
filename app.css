@@ -64,3 +64,11 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 6px;text-align:left;
  .tile{min-height:170px}.tile:first-child{min-height:215px}.tile-text strong{font-size:22px}.tile:first-child .tile-text strong{font-size:32px}
  nav button{font-size:11.5px}
 }
+
+
+/* Sincronización entre dispositivos */
+.syncsteps{margin:10px 0;padding-left:22px;line-height:1.55}
+.syncsteps li{margin:6px 0}
+.sync-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#sync-box label{display:block;margin:10px 0}
+#sync-box input{width:100%;box-sizing:border-box;margin-top:4px}
