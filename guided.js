@@ -634,11 +634,6 @@ if(fromWorkout)fromWorkout.onclick=()=>{
  const r=routineFromWorkout();
  if(r)open(r.id);else alert('Abre primero una rutina.');
 };
-const aiFromWorkout=$('#ai-from-workout');
-if(aiFromWorkout)aiFromWorkout.onclick=()=>{
- const r=routineFromWorkout();
- if(r)organize(r.id);else alert('Abre primero una rutina.');
-};
 initMusicBox();
 window.Guided={open,close,organize};
 })();

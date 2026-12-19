@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a0a0c">
 <meta name="description" content="Entrenamiento en casa con mancuernas y banco: rutinas, técnica, progresión e historial.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=8">
+<link rel="stylesheet" href="app.css?v=9">
 </head>
 <body>
 <header>
@@ -26,7 +26,8 @@
 <main>
   <section id="view-inicio">
     <h2 class="home-title">¿Qué entrenas hoy?</h2>
-    <p class="hint">Toca una casilla y entra directamente en la rutina.</p>
+    <p class="hint">Rutinas ya hechas: toca una casilla y síguela tal cual.</p>
+    <button id="open-ai-home" class="ai-home-btn"><span>🤖 Entrena con mi IA</span><small>Que la IA organice tu entreno o pregúntale qué hacer hoy</small></button>
     <div id="resume-box"></div>
     <div id="routines" class="tiles"></div>
     <p class="credit"><a href="https://repdb.co" target="_blank" rel="noopener nofollow">Exercise data by RepDB (repdb.co)</a></p>
@@ -37,6 +38,29 @@
       <h3>Crear rutina propia</h3>
       <label>Nombre <input id="new-routine-name" placeholder="Mi rutina de lunes"></label>
       <button id="create-routine" class="btn primary">Crear rutina</button>
+    </div>
+  </section>
+
+  <section id="view-entrena-ia" class="hidden">
+    <button id="back-home-ai" class="btn">← Volver a las rutinas</button>
+    <h2>🤖 Entrena con mi IA</h2>
+    <p class="hint">Apartado aparte de las rutinas normales. Elige una rutina y la IA te la organiza con tus pesos, tu historial y tu hombro; o dile qué quieres hacer hoy y te responde.</p>
+    <div class="card">
+      <h3>La IA organiza mi entreno</h3>
+      <p class="hint">Toca la rutina que quieres hacer hoy:</p>
+      <div id="ai-routine-list"></div>
+    </div>
+    <div class="card">
+      <h3>Pregúntale a la IA</h3>
+      <label>Qué quieres hacer hoy <textarea id="ai-home-question" rows="4" placeholder="Ejemplo: hoy tengo el hombro cargado y solo 30 minutos. ¿Qué hago?"></textarea></label>
+      <div class="row">
+        <button class="btn ai-home-preset" data-q="Móntame el entrenamiento de hoy con mis mancuernas y banco, cuidando mi hombro izquierdo.">Entrenamiento de hoy</button>
+        <button class="btn ai-home-preset" data-q="Hoy quiero entrenar pierna y glúteo en casa, suave con las rodillas. ¿Qué hago?">Pierna hoy</button>
+        <button class="btn ai-home-preset" data-q="Revisa mi progreso y dime qué ajustar esta semana para perder grasa sin lesionarme.">Revisar mi progreso</button>
+      </div>
+      <button id="ask-ai-home" class="btn primary big">Preguntar a la IA</button>
+      <div id="ai-home-answer" class="card hidden"></div>
+      <p class="hint">La clave de Gemini se guarda en la pestaña IA, solo en este dispositivo.</p>
     </div>
   </section>
 
@@ -53,7 +77,6 @@
   <section id="view-entreno" class="hidden">
     <button id="back-home" class="btn">← Volver</button>
     <button id="guided-from-workout" class="btn guided-btn">▶ Entrenar guiado</button>
-    <button id="ai-from-workout" class="btn ai-plan-btn">🤖 La IA organiza mi entreno</button>
     <h2 id="workout-title"></h2>
     <p class="hint">Apunta peso y repeticiones por serie. La propuesta de hoy es orientativa: puedes ignorarla.</p>
     <label>Descanso entre series
@@ -152,11 +175,11 @@
     </div>
   </section>
 </main>
-<script src="exercises.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="exercises.js?v=9"></script>
+<script src="app.js?v=9"></script>
 <script>window.SYNC_CFG={prefix:'myhousegym_',file:'myhousegym.json',app:'My House Gym',keys:['sessions','routines','body','profile'],syncedLabel:'tus rutinas propias, historial de entrenamientos, peso, cintura y perfil',secretLabel:'la clave de Gemini',onApplied:function(){if(window.__gymApply)window.__gymApply()}};</script>
-<script src="sync.js?v=8"></script>
-<script src="guided.js?v=8"></script>
+<script src="sync.js?v=9"></script>
+<script src="guided.js?v=9"></script>
 <div id="guided" class="hidden" role="dialog" aria-label="Entreno guiado"></div>
 </body>
 </html>

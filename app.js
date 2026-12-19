@@ -31,6 +31,8 @@ function show(view){
 }
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 $('#back-home').onclick=()=>show('inicio');
+const openAiBtn=$('#open-ai-home');if(openAiBtn)openAiBtn.onclick=()=>show('entrena-ia');
+const backAiBtn=$('#back-home-ai');if(backAiBtn)backAiBtn.onclick=()=>show('inicio');
 
 function lastFor(exId){
  for(const s of [...sessions].reverse()){
@@ -56,7 +58,7 @@ function exerciseCard(ex,extra=''){
 function routineCard(r,customRoutine=false){
  const names=r.ejercicios.map(id=>byId(id)?.nombre).filter(Boolean);
  return `<article class="routine"><p class="meta">${esc(r.tipo||'Rutina propia')}</p><h3>${esc(r.nombre)}</h3><div class="chips">${names.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>
- <button class="btn primary" data-start="${esc(r.id)}">Entrenar</button><button class="btn guided-btn" data-guided="${esc(r.id)}">▶ Entrenar guiado</button><button class="btn ai-plan-btn" data-aiplan="${esc(r.id)}">🤖 La IA organiza mi entreno</button>
+ <button class="btn primary" data-start="${esc(r.id)}">Entrenar</button><button class="btn guided-btn" data-guided="${esc(r.id)}">▶ Entrenar guiado</button>
  ${customRoutine?`<button class="btn" data-edit="${esc(r.id)}">Editar</button><button class="btn danger" data-delete="${esc(r.id)}">Borrar</button>`:''}
  <div id="edit-${esc(r.id)}"></div></article>`;
 }
@@ -69,14 +71,14 @@ function routineTile(r){
  return `<article class="tile">
   ${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}
   <span class="tile-shade"></span>
-  <button class="tile-main" data-start="${esc(r.id)}" aria-label="Entrenar ${esc(label)}"><span class="tile-text"><span class="tile-kind">${esc(r.tipo||'')}</span><strong>${esc(label)}</strong><span class="tile-count">${r.ejercicios.length} ejercicios · tocar para entrenar</span></span></button>
+  <button class="tile-main" data-start="${esc(r.id)}" aria-label="Entrenar ${esc(label)}"><span class="tile-text"><span class="tile-kind">${esc(r.tipo||'')}</span><strong>${esc(label)}</strong><span class="tile-count">${r.ejercicios.length} ejercicios</span></span></button>
   <button class="tile-guided" data-guided="${esc(r.id)}" aria-label="Entrenar guiado ${esc(label)}">▶ Guiado</button>
-  <button class="tile-ai" data-aiplan="${esc(r.id)}" aria-label="La IA organiza mi entreno ${esc(label)}">🤖 La IA organiza mi entreno</button>
  </article>`;
 }
 function allRoutines(){return [...BASE,...custom]}
 function renderRoutines(){
  $('#routines').innerHTML=BASE.map(r=>routineTile(r)).join('');
+ const aiList=$('#ai-routine-list');if(aiList)aiList.innerHTML=allRoutines().map(r=>`<div class="ai-routine-row"><span><strong>${esc(TILE_LABEL[r.id]||r.nombre)}</strong><small>${r.ejercicios.length} ejercicios</small></span><button class="btn ai-plan-btn" data-aiplan="${esc(r.id)}">🤖 La IA organiza mi entreno</button></div>`).join('');
  $('#custom-routines').innerHTML=custom.length?custom.map(r=>routineCard(r,true)).join(''):'<p class="hint">Todavía no tienes rutinas propias.</p>';
  $$('[data-start]').forEach(b=>b.onclick=()=>startWorkout(b.dataset.start));
  $$('[data-guided]').forEach(b=>b.onclick=()=>{if(window.Guided)Guided.open(b.dataset.guided)});
@@ -238,8 +240,8 @@ const geminiKey={get:()=>localStorage.getItem('myhousegym_gkey')||'',set:v=>loca
 if($('#gemini-key'))$('#gemini-key').value=geminiKey.get()?'••••••••••••':'';
 $('#save-gemini-key').onclick=()=>{const v=$('#gemini-key').value.trim();if(!/^(AIza[\w-]{20,}|AQ\.[\w-]{20,})$/.test(v)){alert('Esa clave no parece correcta.');return}geminiKey.set(v);$('#gemini-key').value='••••••••••••';alert('Clave guardada solo en este móvil.')};
 $$('.ai-preset').forEach(b=>b.onclick=()=>{$('#ai-question').value=b.dataset.q});
-$('#ask-ai').onclick=async()=>{
- const q=$('#ai-question').value.trim(),box=$('#ai-answer');
+$$('.ai-home-preset').forEach(b=>b.onclick=()=>{$('#ai-home-question').value=b.dataset.q});
+async function askGemini(q,box){
  if(!geminiKey.get()){alert('Primero pega y guarda tu clave de Gemini.');return}
  if(!q){alert('Escribe tu pregunta.');return}
  box.classList.remove('hidden');box.textContent='Pensando…';
@@ -256,7 +258,9 @@ Pregunta: ${q}`;
   const j=await r.json();const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
   box.textContent=txt||'Gemini no ha devuelto texto. Inténtalo otra vez.';
  }catch(e){box.textContent=e.message||'No se pudo contactar con Gemini. Comprueba la conexión.'}
-};
+}
+$('#ask-ai').onclick=()=>askGemini($('#ai-question').value.trim(),$('#ai-answer'));
+const askAiHome=$('#ask-ai-home');if(askAiHome)askAiHome.onclick=()=>askGemini($('#ai-home-question').value.trim(),$('#ai-home-answer'));
 
 /* Sincronización: refrescar en memoria lo bajado de otro dispositivo sin recargar */
 window.__gymApply=function(){sessions=store.get('sessions',[]);custom=store.get('routines',[]);body=store.get('body',[]);profile=store.get('profile',{});try{renderRoutines()}catch(e){}try{renderHistory()}catch(e){}try{renderBody()}catch(e){}};
