@@ -949,6 +949,7 @@ window.RUTINAS_BASE=[
    "press-suelo",
    "remo-inclinado",
    "elevaciones-laterales",
+   "pajaros",
    "curl-inclinado",
    "press-frances",
    "dead-bug"
