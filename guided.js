@@ -217,8 +217,10 @@ function nextInfo(){
  return null;
 }
 function animHtml(ex,big){
- if(!ex||!ex.img1)return '<div class="guided-noimg">🏋</div>';
- return `<figure class="anim guided-anim"><div class="anim-box"><img class="pose pose-a" src="${esc(ex.img1)}" alt="Posición inicial de ${esc(ex.nombre)}">${ex.img2?`<img class="pose pose-b" src="${esc(ex.img2)}" alt="Posición final de ${esc(ex.nombre)}">`:''}</div><figcaption><a href="https://repdb.co" target="_blank" rel="noopener nofollow">Exercise data by RepDB (repdb.co)</a></figcaption></figure>`;
+ if(!ex)return '<div class="guided-noimg">🏋</div>';
+ const yt=(typeof youtubeBtn==='function')?youtubeBtn(ex):'';
+ if(!ex.img1)return `<div class="guided-noimg">🏋</div>${yt}`;
+ return `<figure class="anim guided-anim"><div class="anim-box"><img class="pose pose-a" src="${esc(ex.img1)}" alt="Posición inicial de ${esc(ex.nombre)}">${ex.img2?`<img class="pose pose-b" src="${esc(ex.img2)}" alt="Posición final de ${esc(ex.nombre)}">`:''}</div><figcaption><a href="https://repdb.co" target="_blank" rel="noopener nofollow">Exercise data by RepDB (repdb.co)</a></figcaption></figure>${yt}`;
 }
 
 /* ---------- Pantallas ---------- */

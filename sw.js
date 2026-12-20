@@ -1,5 +1,5 @@
-const CACHE='myhousegym-v10';
-const FILES=['./','index.html','app.css?v=10','app.js?v=10','sync.js?v=10','guided.js?v=10','exercises.js?v=10','manifest.webmanifest'];
+const CACHE='myhousegym-v11';
+const FILES=['./','index.html','app.css?v=11','app.js?v=11','sync.js?v=11','guided.js?v=11','exercises.js?v=11','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});
