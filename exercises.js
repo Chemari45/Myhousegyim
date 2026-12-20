@@ -936,7 +936,7 @@ window.RUTINAS_BASE=[
    "press-inclinado",
    "remo-boca-abajo",
    "hip-thrust",
-   "press-arnold",
+   "elevaciones-laterales",
    "curl-martillo"
   ]
  },
@@ -948,7 +948,7 @@ window.RUTINAS_BASE=[
    "sentadilla-sumo",
    "press-suelo",
    "remo-inclinado",
-   "pajaros",
+   "elevaciones-laterales",
    "curl-inclinado",
    "press-frances",
    "dead-bug"
