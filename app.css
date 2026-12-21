@@ -138,3 +138,8 @@ body.guided-open{overflow:hidden}
 .mic-btn.listening{background:#c62828}
 .voice-msg{font-weight:700;margin:8px 0}
 article.exercise.skipped{opacity:.55}
+
+/* Micro flotante del entreno: siempre a la vista */
+#voice-fab{position:fixed;right:18px;bottom:96px;z-index:60;width:72px;height:72px;border-radius:50%;border:0;background:#1b7a3a;color:#fff;font-size:2em;box-shadow:0 8px 24px #0007}
+#voice-fab.listening{background:#c62828}
+.voice-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:180px;z-index:60;max-width:92vw;background:#111;color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 8px 24px #0007}

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a0a0c">
 <meta name="description" content="Entrenamiento en casa con mancuernas y banco: rutinas, técnica, progresión e historial.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 </head>
 <body>
 <header>
@@ -89,6 +89,8 @@
     <div id="timer" class="timer hidden"></div>
     <div id="workout-list"></div>
     <button id="save-session" class="btn primary big">Guardar sesión</button>
+    <div id="voice-toast" class="voice-toast hidden"></div>
+    <button id="voice-fab" aria-label="Dictar series, repeticiones, kilos y recuperación del ejercicio en pantalla">🎤</button>
   </section>
 
   <section id="view-historial" class="hidden">
@@ -179,11 +181,11 @@
     </div>
   </section>
 </main>
-<script src="exercises.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="exercises.js?v=16"></script>
+<script src="app.js?v=16"></script>
 <script>window.SYNC_CFG={prefix:'myhousegym_',file:'myhousegym.json',app:'Hierro en casa',keys:['sessions','routines','body','profile'],syncedLabel:'tus rutinas propias, historial de entrenamientos, peso, cintura y perfil',secretLabel:'la clave de Gemini',onApplied:function(){if(window.__gymApply)window.__gymApply()}};</script>
-<script src="sync.js?v=15"></script>
-<script src="guided.js?v=15"></script>
+<script src="sync.js?v=16"></script>
+<script src="guided.js?v=16"></script>
 <div id="guided" class="hidden" role="dialog" aria-label="Entreno guiado"></div>
 </body>
 </html>

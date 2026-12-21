@@ -131,7 +131,46 @@ function startWorkout(routineId){
  $('#workout-title').textContent=r.nombre;
  saveDraft();renderWorkout();show('entreno');
 }
+let currentExerciseIdx=0;
+function exerciseInView(){
+ if(!workout)return 0;
+ let best=currentExerciseIdx,bestDist=Infinity;
+ workout.items.forEach((item,idx)=>{
+  const el=document.getElementById('ex-card-'+idx);if(!el)return;
+  const r=el.getBoundingClientRect();
+  const dist=Math.abs(r.top-120);
+  if(r.bottom>80&&dist<bestDist){bestDist=dist;best=idx}
+ });
+ currentExerciseIdx=best;return best;
+}
+window.addEventListener('scroll',()=>{if(workout&&!$('#view-entreno').classList.contains('hidden'))exerciseInView()},{passive:true});
+function voiceToast(texto){
+ const t=$('#voice-toast');if(!t)return;
+ t.textContent=texto;t.classList.remove('hidden');
+ clearTimeout(voiceToast._t);voiceToast._t=setTimeout(()=>t.classList.add('hidden'),6000);
+}
+function applyVoiceToExercise(idx,p,texto){
+ const item=workout.items[idx];const cambios=[];
+ if(p.series&&p.series>=1&&p.series<=10){
+  while(item.sets.length<p.series){const last=item.sets[item.sets.length-1]||{weight:'',reps:''};item.sets.push({weight:last.weight,reps:last.reps,done:false})}
+  while(item.sets.length>p.series)item.sets.pop();
+  cambios.push(p.series+' series');
+ }
+ const destino=(p.serie&&item.sets[p.serie-1])?[item.sets[p.serie-1]]:item.sets;
+ if(p.reps!=null){destino.forEach(s=>s.reps=p.reps);cambios.push(p.reps+' repeticiones'+(p.serie?' en la serie '+p.serie:''))}
+ if(p.kilos!=null){destino.forEach(s=>s.weight=p.kilos);cambios.push(p.kilos+' kilos'+(p.serie?' en la serie '+p.serie:''))}
+ if(p.descanso){setRest(p.descanso);cambios.push('recuperación de '+p.descanso+' segundos')}
+ saveDraft();renderWorkout();
+ const ex=byId(item.exerciseId);
+ const msg='🎤 «'+texto+'» → '+(ex?ex.nombre+': ':'')+(cambios.length?cambios.join(', ')+'.':'no he entendido series, repeticiones, kilos ni recuperación.');
+ const m2=document.getElementById('voice-msg-'+idx);if(m2)m2.textContent=msg;
+ voiceToast(msg);
+ if(p.saltar)goExercise(Math.min(idx+1,workout.items.length-1));
+ else if(p.anterior)goExercise(Math.max(idx-1,0));
+ else goExercise(idx);
+}
 function goExercise(idx){
+ currentExerciseIdx=idx;
  const el=document.getElementById('ex-card-'+idx);
  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -160,7 +199,7 @@ function parseVoiceWorkout(texto){
  out.reps=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+(?:repeticiones|repes|repetición)/);
  out.kilos=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+(?:kilos|kilo|kg)/);
  out.descanso=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+segundos/);
- if(/minuto/.test(t)){const m=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+minutos?/);if(m)out.descanso=m*60}
+ if(/minuto/.test(t)){const m=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+minutos?/);if(m)out.descanso=m*60;else if(/un minuto|1 minuto/.test(t))out.descanso=60}
  if(/saltar|siguiente ejercicio/.test(t))out.saltar=true;
  if(/anterior/.test(t))out.anterior=true;
  return out;
@@ -169,32 +208,26 @@ function dictateExercise(idx,btn,msg){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){msg.textContent='Este navegador no permite dictar por voz. Prueba con Chrome en el móvil.';return}
  const rec=new SR();rec.lang='es-ES';rec.interimResults=false;rec.maxAlternatives=1;
- btn.classList.add('listening');btn.textContent='🎤 Escuchando…';
+ btn.classList.add('listening');if(btn.id!=='voice-fab')btn.textContent='🎤 Escuchando…';
  msg.textContent='Di por ejemplo: «tres series, diez repeticiones, veinte kilos» o «serie dos, doce repeticiones, veintidós kilos».';
  rec.onresult=e=>{
   const texto=e.results[0][0].transcript;
-  const p=parseVoiceWorkout(texto);
-  const item=workout.items[idx];
-  const cambios=[];
-  if(p.series&&p.series>=1&&p.series<=10){
-   while(item.sets.length<p.series){const last=item.sets[item.sets.length-1]||{weight:'',reps:''};item.sets.push({weight:last.weight,reps:last.reps,done:false})}
-   while(item.sets.length>p.series)item.sets.pop();
-   cambios.push(p.series+' series');
-  }
-  const destino=(p.serie&&item.sets[p.serie-1])?[item.sets[p.serie-1]]:item.sets;
-  if(p.reps!=null){destino.forEach(s=>s.reps=p.reps);cambios.push(p.reps+' repeticiones'+(p.serie?' en la serie '+p.serie:''))}
-  if(p.kilos!=null){destino.forEach(s=>s.weight=p.kilos);cambios.push(p.kilos+' kilos'+(p.serie?' en la serie '+p.serie:''))}
-  if(p.descanso){setRest(p.descanso);cambios.push('recuperación de '+p.descanso+' segundos')}
-  saveDraft();renderWorkout();
-  const m2=document.getElementById('voice-msg-'+idx);
-  if(m2)m2.textContent='🎤 «'+texto+'» → '+(cambios.length?cambios.join(', ')+'.':'no he entendido series, repeticiones ni kilos. Prueba: «tres series, diez repeticiones, veinte kilos».');
-  if(p.saltar)goExercise(Math.min(idx+1,workout.items.length-1));
-  if(p.anterior)goExercise(Math.max(idx-1,0));
+  applyVoiceToExercise(idx,parseVoiceWorkout(texto),texto);
  };
  rec.onerror=e=>{msg.textContent=e.error==='not-allowed'?'Sin permiso de micrófono: actívalo para esta aplicación si quieres dictar.':'No se ha podido escuchar. Inténtalo otra vez.'};
- rec.onend=()=>{btn.classList.remove('listening');btn.textContent='🎤 Dictar series, repeticiones y kilos'};
+ rec.onend=()=>{btn.classList.remove('listening');btn.textContent=btn.id==='voice-fab'?'🎤':'🎤 Dictar series, repeticiones y kilos'};
  try{rec.start()}catch(e){msg.textContent='No se ha podido abrir el micrófono.'}
 }
+document.addEventListener('DOMContentLoaded',()=>{
+ const fab=$('#voice-fab');if(!fab)return;
+ fab.onclick=()=>{
+  if(!workout){voiceToast('Primero entra en una rutina.');return}
+  const idx=exerciseInView();
+  const ex=byId(workout.items[idx].exerciseId);
+  voiceToast('🎤 Ejercicio en pantalla: '+(ex?ex.nombre:'')+'. Di series, repeticiones, kilos o recuperación.');
+  dictateExercise(idx,fab,document.getElementById('voice-msg-'+idx)||{});
+ };
+});
 function setRest(seg){
  const v=Math.max(5,Math.round(+seg)||60);
  const inp=$('#rest-seconds');if(inp)inp.value=v;
