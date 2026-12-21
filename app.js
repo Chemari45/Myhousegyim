@@ -131,7 +131,86 @@ function startWorkout(routineId){
  $('#workout-title').textContent=r.nombre;
  saveDraft();renderWorkout();show('entreno');
 }
+function goExercise(idx){
+ const el=document.getElementById('ex-card-'+idx);
+ if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderExerciseNav(){
+ const nav=$('#exercise-nav');if(!nav||!workout)return;
+ nav.innerHTML=workout.items.map((item,idx)=>{
+  const ex=byId(item.exerciseId);
+  const done=item.sets.length&&item.sets.every(s=>s.done);
+  return `<button data-go="${idx}" class="${done?'done-ex':''} ${item.skipped?'skipped-ex':''}">${idx+1}. ${esc(ex?ex.nombre:item.exerciseId)}</button>`;
+ }).join('');
+ nav.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goExercise(+b.dataset.go));
+}
+const NUM_WORDS={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciséis:16,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidós:22,veintidos:22,veintitrés:23,veintitres:23,veinticuatro:24,veinticinco:25,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100};
+function voiceNumber(txt){
+ const m=txt.match(/\d+(?:[.,]\d+)?/);
+ if(m)return parseFloat(m[0].replace(',','.'));
+ for(const w of txt.split(/\s+/))if(w in NUM_WORDS)return NUM_WORDS[w];
+ return null;
+}
+function parseVoiceWorkout(texto){
+ const t=' '+texto.toLowerCase().normalize('NFC')+' ';
+ const out={};
+ const grab=(re)=>{const m=t.match(re);return m?voiceNumber(m[1]):null};
+ out.serie=grab(/serie\s+([a-záéíóúñ]+|\d+)/);
+ out.series=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+series/);
+ out.reps=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+(?:repeticiones|repes|repetición)/);
+ out.kilos=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+(?:kilos|kilo|kg)/);
+ out.descanso=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+segundos/);
+ if(/minuto/.test(t)){const m=grab(/([a-záéíóúñ]+|\d+(?:[.,]\d+)?)\s+minutos?/);if(m)out.descanso=m*60}
+ if(/saltar|siguiente ejercicio/.test(t))out.saltar=true;
+ if(/anterior/.test(t))out.anterior=true;
+ return out;
+}
+function dictateExercise(idx,btn,msg){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){msg.textContent='Este navegador no permite dictar por voz. Prueba con Chrome en el móvil.';return}
+ const rec=new SR();rec.lang='es-ES';rec.interimResults=false;rec.maxAlternatives=1;
+ btn.classList.add('listening');btn.textContent='🎤 Escuchando…';
+ msg.textContent='Di por ejemplo: «tres series, diez repeticiones, veinte kilos» o «serie dos, doce repeticiones, veintidós kilos».';
+ rec.onresult=e=>{
+  const texto=e.results[0][0].transcript;
+  const p=parseVoiceWorkout(texto);
+  const item=workout.items[idx];
+  const cambios=[];
+  if(p.series&&p.series>=1&&p.series<=10){
+   while(item.sets.length<p.series){const last=item.sets[item.sets.length-1]||{weight:'',reps:''};item.sets.push({weight:last.weight,reps:last.reps,done:false})}
+   while(item.sets.length>p.series)item.sets.pop();
+   cambios.push(p.series+' series');
+  }
+  const destino=(p.serie&&item.sets[p.serie-1])?[item.sets[p.serie-1]]:item.sets;
+  if(p.reps!=null){destino.forEach(s=>s.reps=p.reps);cambios.push(p.reps+' repeticiones'+(p.serie?' en la serie '+p.serie:''))}
+  if(p.kilos!=null){destino.forEach(s=>s.weight=p.kilos);cambios.push(p.kilos+' kilos'+(p.serie?' en la serie '+p.serie:''))}
+  if(p.descanso){setRest(p.descanso);cambios.push('recuperación de '+p.descanso+' segundos')}
+  saveDraft();renderWorkout();
+  const m2=document.getElementById('voice-msg-'+idx);
+  if(m2)m2.textContent='🎤 «'+texto+'» → '+(cambios.length?cambios.join(', ')+'.':'no he entendido series, repeticiones ni kilos. Prueba: «tres series, diez repeticiones, veinte kilos».');
+  if(p.saltar)goExercise(Math.min(idx+1,workout.items.length-1));
+  if(p.anterior)goExercise(Math.max(idx-1,0));
+ };
+ rec.onerror=e=>{msg.textContent=e.error==='not-allowed'?'Sin permiso de micrófono: actívalo para esta aplicación si quieres dictar.':'No se ha podido escuchar. Inténtalo otra vez.'};
+ rec.onend=()=>{btn.classList.remove('listening');btn.textContent='🎤 Dictar series, repeticiones y kilos'};
+ try{rec.start()}catch(e){msg.textContent='No se ha podido abrir el micrófono.'}
+}
+function setRest(seg){
+ const v=Math.max(5,Math.round(+seg)||60);
+ const inp=$('#rest-seconds');if(inp)inp.value=v;
+ try{localStorage.setItem('myhousegym_rest',String(v))}catch(e){}
+ return v;
+}
+function initRest(){
+ const inp=$('#rest-seconds');if(!inp)return;
+ const saved=parseInt(localStorage.getItem('myhousegym_rest')||'',10);
+ if(saved>=5)inp.value=saved;
+ inp.onchange=()=>setRest(inp.value);
+ $$('[data-rest]').forEach(b=>b.onclick=()=>setRest(b.dataset.rest));
+}
 function renderWorkout(){
+ initRest();
+ renderExerciseNav();
  $('#workout-list').innerHTML=workout.items.map((item,idx)=>{
   const ex=byId(item.exerciseId), last=lastFor(ex.id);
   const lastTxt=last?`Última vez (${fmtDate(last.date)}): ${last.sets.map(s=>`${s.weight||0} kg × ${s.reps||0}`).join(' · ')}`:'Sin registro anterior.';
@@ -139,12 +218,28 @@ function renderWorkout(){
    <label>Peso kg<input type="number" step="0.5" min="0" value="${esc(s.weight)}" data-w="${idx}:${i}"></label>
    <label>Repeticiones<input type="number" step="1" min="0" value="${esc(s.reps)}" data-r="${idx}:${i}"></label>
    <button class="done ${s.done?'on':''}" data-done="${idx}:${i}" title="Marcar serie hecha">✓</button></div>`).join('');
-  return exerciseCard(ex,`<p class="hint">${esc(lastTxt)}</p><p><strong>${esc(proposal(ex))}</strong></p>${sets}
-   <button class="btn danger" data-pain="${idx}">Me duele</button>`);
+  const controls=`<div class="ex-controls">
+   <button class="btn" data-prev="${idx}" ${idx===0?'disabled':''}>⏮ Anterior</button>
+   <button class="btn" data-next="${idx}" ${idx===workout.items.length-1?'disabled':''}>Siguiente ⏭</button>
+   <button class="btn" data-skip="${idx}">${item.skipped?'↩ No saltar':'Saltar ejercicio'}</button>
+   <span class="series-ctl">Series <button data-series="${idx}:-1" aria-label="Quitar una serie">−</button> ${item.sets.length} <button data-series="${idx}:1" aria-label="Añadir una serie">+</button></span>
+   <button class="btn mic-btn" data-voice="${idx}">🎤 Dictar series, repeticiones y kilos</button>
+  </div><p class="voice-msg" id="voice-msg-${idx}"></p>`;
+  return `<div id="ex-card-${idx}">`+exerciseCard(ex,`<p class="hint">${esc(lastTxt)}</p><p><strong>${esc(proposal(ex))}</strong></p>${item.skipped?'<p><strong>⏭ Ejercicio saltado.</strong></p>':''}${controls}${sets}
+   <button class="btn danger" data-pain="${idx}">Me duele</button>`)+`</div>`;
  }).join('');
+ workout.items.forEach((item,idx)=>{const card=document.querySelector('#ex-card-'+idx+' article');if(card&&item.skipped)card.classList.add('skipped')});
  $$('[data-w]').forEach(inp=>inp.oninput=()=>{const[a,b]=inp.dataset.w.split(':').map(Number);workout.items[a].sets[b].weight=inp.value;saveDraft()});
  $$('[data-r]').forEach(inp=>inp.oninput=()=>{const[a,b]=inp.dataset.r.split(':').map(Number);workout.items[a].sets[b].reps=inp.value;saveDraft()});
- $$('[data-done]').forEach(btn=>btn.onclick=()=>{const[a,b]=btn.dataset.done.split(':').map(Number);const s=workout.items[a].sets[b];s.done=!s.done;btn.classList.toggle('on',s.done);saveDraft();if(s.done)startTimer(+$('#rest-seconds').value)});
+ $$('[data-done]').forEach(btn=>btn.onclick=()=>{const[a,b]=btn.dataset.done.split(':').map(Number);const s=workout.items[a].sets[b];s.done=!s.done;btn.classList.toggle('on',s.done);saveDraft();renderExerciseNav();if(s.done)startTimer(setRest($('#rest-seconds').value))});
+ $$('[data-prev]').forEach(btn=>btn.onclick=()=>goExercise(Math.max(0,+btn.dataset.prev-1)));
+ $$('[data-next]').forEach(btn=>btn.onclick=()=>goExercise(Math.min(workout.items.length-1,+btn.dataset.next+1)));
+ $$('[data-skip]').forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.skip;workout.items[idx].skipped=!workout.items[idx].skipped;saveDraft();renderWorkout();if(workout.items[idx].skipped)goExercise(Math.min(idx+1,workout.items.length-1))});
+ $$('[data-series]').forEach(btn=>btn.onclick=()=>{const[a,d]=btn.dataset.series.split(':').map(Number);const item=workout.items[a];
+  if(d>0&&item.sets.length<10){const last=item.sets[item.sets.length-1]||{weight:'',reps:''};item.sets.push({weight:last.weight,reps:last.reps,done:false})}
+  if(d<0&&item.sets.length>1)item.sets.pop();
+  saveDraft();renderWorkout();goExercise(a)});
+ $$('[data-voice]').forEach(btn=>btn.onclick=()=>dictateExercise(+btn.dataset.voice,btn,document.getElementById('voice-msg-'+btn.dataset.voice)));
  $$('[data-pain]').forEach(btn=>btn.onclick=()=>{
   const idx=+btn.dataset.pain, ex=byId(workout.items[idx].exerciseId), alt=byId(ex.altId);
   if(alt&&confirm(`Para si hay dolor articular. ¿Sustituir por «${alt.nombre}»?`)){

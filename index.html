@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a0a0c">
 <meta name="description" content="Entrenamiento en casa con mancuernas y banco: rutinas, técnica, progresión e historial.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
 <header>
@@ -79,9 +79,13 @@
     <button id="guided-from-workout" class="btn guided-btn">▶ Entrenar guiado</button>
     <h2 id="workout-title"></h2>
     <p class="hint">Apunta peso y repeticiones por serie. La propuesta de hoy es orientativa: puedes ignorarla.</p>
-    <label>Descanso entre series
-      <select id="rest-seconds"><option value="45">45 s</option><option value="60" selected>60 s</option><option value="90">90 s</option><option value="120">120 s</option></select>
+    <label>Recuperación entre series (segundos que tú pongas)
+      <input id="rest-seconds" type="number" min="5" step="5" value="60">
     </label>
+    <div class="rest-quick">
+      <button class="btn" data-rest="45">45 s</button><button class="btn" data-rest="60">60 s</button><button class="btn" data-rest="90">90 s</button><button class="btn" data-rest="120">120 s</button><button class="btn" data-rest="180">3 min</button>
+    </div>
+    <div id="exercise-nav" class="exercise-nav"></div>
     <div id="timer" class="timer hidden"></div>
     <div id="workout-list"></div>
     <button id="save-session" class="btn primary big">Guardar sesión</button>
@@ -175,11 +179,11 @@
     </div>
   </section>
 </main>
-<script src="exercises.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="exercises.js?v=14"></script>
+<script src="app.js?v=14"></script>
 <script>window.SYNC_CFG={prefix:'myhousegym_',file:'myhousegym.json',app:'My House Gym',keys:['sessions','routines','body','profile'],syncedLabel:'tus rutinas propias, historial de entrenamientos, peso, cintura y perfil',secretLabel:'la clave de Gemini',onApplied:function(){if(window.__gymApply)window.__gymApply()}};</script>
-<script src="sync.js?v=13"></script>
-<script src="guided.js?v=13"></script>
+<script src="sync.js?v=14"></script>
+<script src="guided.js?v=14"></script>
 <div id="guided" class="hidden" role="dialog" aria-label="Entreno guiado"></div>
 </body>
 </html>

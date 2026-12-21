@@ -124,3 +124,17 @@ body.guided-open{overflow:hidden}
 .yt-row{margin:8px 0 12px;text-align:center}
 .yt-btn{display:inline-block;background:#c00;color:#fff;text-decoration:none;font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 8px 20px -10px rgba(204,0,0,.9)}
 .yt-btn:active{transform:scale(.98)}
+
+/* Control del entreno: saltar ejercicios, series y voz */
+.rest-quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.exercise-nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.exercise-nav button{padding:8px 12px;border-radius:999px;border:1px solid #3c3c44;background:var(--panel2);color:#fff;font-weight:700}
+.exercise-nav button.done-ex{background:#1b7a3a}
+.exercise-nav button.skipped-ex{opacity:.45;text-decoration:line-through}
+.ex-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.ex-controls .series-ctl{display:flex;align-items:center;gap:6px;font-weight:800}
+.ex-controls .series-ctl button{width:44px;height:44px;border-radius:12px;font-size:22px;font-weight:900}
+.mic-btn{background:#1b7a3a;color:#fff}
+.mic-btn.listening{background:#c62828}
+.voice-msg{font-weight:700;margin:8px 0}
+article.exercise.skipped{opacity:.55}
