@@ -143,3 +143,8 @@ article.exercise.skipped{opacity:.55}
 #voice-fab{position:fixed;right:18px;bottom:96px;z-index:60;width:72px;height:72px;border-radius:50%;border:0;background:#1b7a3a;color:#fff;font-size:2em;box-shadow:0 8px 24px #0007}
 #voice-fab.listening{background:#c62828}
 .voice-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:180px;z-index:60;max-width:92vw;background:#111;color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 8px 24px #0007}
+
+/* frase motivadora */
+.motivacion{margin:4px 0 16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#1c1c22,#2a1416);border:1px solid #3a3a44;border-left:5px solid #e33;cursor:pointer}
+.motivacion p{margin:0;font-size:19px;line-height:1.4;font-weight:650;font-style:italic}
+.motivacion small{display:block;margin-top:8px;color:#b9b9c4;font-size:13px}
