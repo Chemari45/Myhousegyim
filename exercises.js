@@ -915,6 +915,21 @@ window.EJERCICIOS=[
 ];
 window.RUTINAS_BASE=[
  {
+  "id": "viejuno",
+  "nombre": "Viejuno",
+  "tipo": "Perder peso y tonificar · 3 días/semana · 2 meses",
+  "ejercicios": [
+   "sentadilla-goblet",
+   "press-banca",
+   "remo-una-mano",
+   "peso-muerto-rumano",
+   "elevaciones-laterales",
+   "curl-biceps",
+   "press-frances",
+   "dead-bug"
+  ]
+ },
+ {
   "id": "cc1",
   "nombre": "Full Body 1",
   "tipo": "Full body · 3 días",

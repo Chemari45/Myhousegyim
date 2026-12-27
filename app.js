@@ -71,8 +71,8 @@ function routineCard(r,customRoutine=false){
  <div id="edit-${esc(r.id)}"></div></article>`;
 }
 
-const TILE_LABEL={cc1:'Full Body 1',cc2:'Full Body 2',cc3:'Full Body 3',z1:'Zona 1 · Pecho y tríceps',z2:'Zona 2 · Espalda y bíceps',z3:'Zona 3 · Pierna y glúteo',z4:'Zona 4 · Hombro y abdomen'};
-const TILE_IMG={cc1:'sentadilla-goblet',cc2:'peso-muerto-rumano',cc3:'press-arnold',z1:'press-banca',z2:'remo-una-mano',z3:'bulgara',z4:'elevaciones-laterales'};
+const TILE_LABEL={viejuno:'Viejuno',cc1:'Full Body 1',cc2:'Full Body 2',cc3:'Full Body 3',z1:'Zona 1 · Pecho y tríceps',z2:'Zona 2 · Espalda y bíceps',z3:'Zona 3 · Pierna y glúteo',z4:'Zona 4 · Hombro y abdomen'};
+const TILE_IMG={viejuno:'sentadilla-goblet',cc1:'sentadilla-goblet',cc2:'peso-muerto-rumano',cc3:'press-arnold',z1:'press-banca',z2:'remo-una-mano',z3:'bulgara',z4:'elevaciones-laterales'};
 function routineTile(r){
  const img=byId(TILE_IMG[r.id])?.img1||r.ejercicios.map(id=>byId(id)?.img1).find(Boolean)||'';
  const label=TILE_LABEL[r.id]||r.nombre;
