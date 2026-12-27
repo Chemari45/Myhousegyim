@@ -84,7 +84,50 @@ function routineTile(r){
  </article>`;
 }
 function allRoutines(){return [...BASE,...custom]}
-function renderRoutines(){
+
+const PROGRAMAS=[
+ {id:'viejuno',nombre:'Viejuno',desc:'Perder peso y tonificar · cuerpo entero · 3 días/semana · 2 meses',dias:[
+  {nombre:'Día 1 · Cuerpo entero',ej:[['sentadilla-goblet',8,3,12],['press-banca',6,3,10],['remo-una-mano',6,3,10],['curl-biceps',4,2,12],['dead-bug',0,2,10]]},
+  {nombre:'Día 2 · Cuerpo entero',ej:[['peso-muerto-rumano',8,3,12],['press-inclinado',5,3,10],['remo-boca-abajo',5,3,10],['elevaciones-laterales',3,2,12],['plancha',0,2,30]]},
+  {nombre:'Día 3 · Cuerpo entero',ej:[['sentadilla-sumo',8,3,12],['press-suelo',6,3,10],['remo-inclinado',5,3,10],['press-frances',4,2,12],['gemelo',6,2,15]]}]},
+ {id:'fb1',nombre:'Full Body 1',desc:'Cuerpo entero · 3 días/semana · 2 meses',dias:[
+  {nombre:'Día 1 · Full Body 1',ej:[['sentadilla-goblet',10,3,10],['press-banca',8,3,10],['remo-una-mano',8,3,10],['elevaciones-laterales',4,3,12],['curl-biceps',5,3,12]]},
+  {nombre:'Día 2 · Full Body 2',ej:[['bulgara',6,3,10],['press-inclinado',7,3,10],['remo-boca-abajo',7,3,10],['hip-thrust',10,3,12],['curl-martillo',5,3,12]]},
+  {nombre:'Día 3 · Full Body 3',ej:[['sentadilla-sumo',10,3,10],['press-suelo',8,3,10],['remo-inclinado',7,3,10],['pajaros',3,3,12],['press-frances',5,3,12],['dead-bug',0,2,10]]}]},
+ {id:'fb2',nombre:'Full Body 2',desc:'Cuerpo entero, ejercicios distintos · 3 días/semana · 2 meses',dias:[
+  {nombre:'Día 1 · Cuerpo entero A',ej:[['zancada-estatica',6,3,10],['flexiones-inclinadas',0,3,12],['remo-erguido-seguro',5,3,10],['puente-gluteo',8,3,12],['curl-concentrado',4,3,12]]},
+  {nombre:'Día 2 · Cuerpo entero B',ej:[['step-up',6,3,10],['aperturas',4,3,12],['superman',0,3,12],['elevacion-una-mano',3,3,12],['fondos-silla',0,3,10]]},
+  {nombre:'Día 3 · Cuerpo entero C',ej:[['sentadilla-silla',0,3,12],['press-cerrado',6,3,10],['encogimientos',8,3,12],['gemelo-dos',8,3,15],['bird-dog',0,2,10]]}]},
+ {id:'hip1',nombre:'Hipertrofia 1',desc:'Por zonas · 4 días/semana · 2 meses',dias:[
+  {nombre:'Día 1 · Pecho y tríceps',ej:[['press-banca',10,4,10],['press-inclinado',8,3,10],['aperturas',5,3,12],['press-frances',6,3,12],['press-cerrado',7,3,10]]},
+  {nombre:'Día 2 · Espalda y bíceps',ej:[['remo-una-mano',10,4,10],['remo-boca-abajo',8,3,10],['remo-inclinado',8,3,10],['curl-biceps',6,3,12],['curl-martillo',6,3,12]]},
+  {nombre:'Día 3 · Pierna y glúteo',ej:[['sentadilla-goblet',12,4,10],['bulgara',8,3,10],['peso-muerto-rumano',12,3,10],['hip-thrust',12,3,12],['gemelo',8,3,15]]},
+  {nombre:'Día 4 · Hombro y abdomen',ej:[['press-militar',6,3,10],['elevaciones-laterales',4,3,12],['pajaros',3,3,12],['encogimientos',10,3,12],['plancha',0,3,40]]}]},
+ {id:'hip2',nombre:'Hipertrofia 2',desc:'Por zonas, ejercicios distintos · 4 días/semana · 2 meses',dias:[
+  {nombre:'Día 1 · Pecho y tríceps',ej:[['press-suelo',10,4,10],['flexiones',0,3,12],['aperturas',5,3,12],['fondos-silla',0,3,10],['extension-banda',0,3,12]]},
+  {nombre:'Día 2 · Espalda y bíceps',ej:[['remo-erguido-seguro',7,4,10],['superman',0,3,12],['encogimientos',10,3,12],['curl-inclinado',5,3,12],['curl-concentrado',5,3,12]]},
+  {nombre:'Día 3 · Pierna y glúteo',ej:[['sentadilla-sumo',12,4,10],['zancadas',7,3,10],['step-up',7,3,10],['puente-gluteo',10,3,12],['gemelo-sentado',8,3,15]]},
+  {nombre:'Día 4 · Hombro y abdomen',ej:[['press-arnold',6,3,10],['elevacion-una-mano',4,3,12],['elevaciones-frontales',4,3,12],['crunch',0,3,15],['dead-bug',0,3,10]]}]}
+];
+let semanaProg=store.get('semanaProg',1);
+function pesoSemana(base,sem){if(!base)return 0;const f=sem<=2?0.8:sem<=4?0.9:sem<=6?1:1.1;return Math.round(base*f*2)/2}
+function seriesSemana(base,sem){return sem<=2?Math.max(2,base-1):base}
+function renderProgramas(){
+ const box=document.getElementById('programas');if(!box)return;
+ const sem=semanaProg;
+ let html='<h2 class="home-title">Programas de entrenamiento</h2><p class="hint">Elige la semana. Mes 1: semanas 1-4, adaptación y subida suave. Mes 2: semanas 5-8, más peso. El peso recomendado va en rojo y puedes cambiarlo en cada ejercicio.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">'+Array.from({length:8},(_,i)=>`<button class="btn ${sem===i+1?'primary':''}" data-semana="${i+1}">Semana ${i+1}</button>`).join('')+'</div>';
+ html+=PROGRAMAS.map(p=>`<div class="card"><h3>${esc(p.nombre)}</h3><p class="meta">${esc(p.desc)} · Semana ${sem} de 8 (mes ${sem<=4?1:2})</p>`+p.dias.map((d,di)=>`<p><strong>${esc(d.nombre)}</strong></p><ul>`+d.ej.map(e=>{const ex=byId(e[0]);return `<li>${esc(ex?ex.nombre:e[0])}: ${seriesSemana(e[2],sem)} series × ${e[3]} repeticiones · <span style="color:#c62828;font-weight:800">${pesoSemana(e[1],sem)} kg recomendado</span></li>`}).join('')+`</ul><button class="btn primary" data-prog="${p.id}:${di}">Entrenar este día</button>`).join('')+'</div>').join('');
+ box.innerHTML=html;
+ $$('[data-semana]').forEach(b=>b.onclick=()=>{semanaProg=+b.dataset.semana;store.set('semanaProg',semanaProg);renderProgramas()});
+ $$('[data-prog]').forEach(b=>b.onclick=()=>{const[pid,di]=b.dataset.prog.split(':');startPrograma(pid,+di)});
+}
+function startPrograma(pid,di){
+ const p=PROGRAMAS.find(x=>x.id===pid);if(!p)return;const d=p.dias[di];const sem=semanaProg;
+ workout={routineId:pid,routineName:p.nombre+' · Semana '+sem+' · '+d.nombre,date:new Date().toISOString(),items:d.ej.map(e=>({exerciseId:e[0],sets:Array.from({length:seriesSemana(e[2],sem)},()=>({weight:pesoSemana(e[1],sem),reps:e[3],done:false}))}))};
+ document.getElementById('workout-title').textContent=workout.routineName;saveDraft();renderWorkout();show('entreno');
+}
+
+function renderRoutines(){renderProgramas();
  $('#routines').innerHTML=BASE.map(r=>routineTile(r)).join('');
  const aiList=$('#ai-routine-list');if(aiList)aiList.innerHTML=allRoutines().map(r=>`<div class="ai-routine-row"><span><strong>${esc(TILE_LABEL[r.id]||r.nombre)}</strong><small>${r.ejercicios.length} ejercicios</small></span><button class="btn ai-plan-btn" data-aiplan="${esc(r.id)}">🤖 La IA organiza mi entreno</button></div>`).join('');
  $('#custom-routines').innerHTML=custom.length?custom.map(r=>routineCard(r,true)).join(''):'<p class="hint">Todavía no tienes rutinas propias.</p>';
@@ -259,7 +302,7 @@ function renderWorkout(){
    <span class="series-ctl">Series <button data-series="${idx}:-1" aria-label="Quitar una serie">−</button> ${item.sets.length} <button data-series="${idx}:1" aria-label="Añadir una serie">+</button></span>
    <button class="btn mic-btn" data-voice="${idx}">🎤 Dictar series, repeticiones y kilos</button>
   </div><p class="voice-msg" id="voice-msg-${idx}"></p>`;
-  const rec=workout.routineId==='viejuno'?RECOMENDADO_VIEJUNO[ex.id]:null;const recTxt=rec?`<p style="color:#c62828;font-weight:800;font-size:1.1em">Peso recomendado: ${rec.peso} kg · ${rec.series} series × ${rec.reps} repeticiones. Puedes cambiar el peso en las casillas, más o menos.</p>`:'';
+  let rec=workout.routineId==='viejuno'?RECOMENDADO_VIEJUNO[ex.id]:null;if(!rec&&item.sets.length)rec={peso:item.sets[0].weight,series:item.sets.length,reps:item.sets[0].reps};const recTxt=rec?`<p style="color:#c62828;font-weight:800;font-size:1.1em">Peso recomendado: ${rec.peso} kg · ${rec.series} series × ${rec.reps} repeticiones. Puedes cambiar el peso en las casillas, más o menos.</p>`:'';
   return `<div id="ex-card-${idx}">`+exerciseCard(ex,recTxt+`<p class="hint">${esc(lastTxt)}</p><p><strong>${esc(proposal(ex))}</strong></p>${item.skipped?'<p><strong>⏭ Ejercicio saltado.</strong></p>':''}${controls}${sets}
    <button class="btn danger" data-pain="${idx}">Me duele</button>`)+`</div>`;
  }).join('');
