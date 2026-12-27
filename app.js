@@ -94,10 +94,11 @@ const PROGRAMAS=[
   {nombre:'Día 1 · Full Body 1',ej:[['sentadilla-goblet',10,3,10],['press-banca',8,3,10],['remo-una-mano',8,3,10],['elevaciones-laterales',4,3,12],['curl-biceps',5,3,12]]},
   {nombre:'Día 2 · Full Body 2',ej:[['bulgara',6,3,10],['press-inclinado',7,3,10],['remo-boca-abajo',7,3,10],['hip-thrust',10,3,12],['curl-martillo',5,3,12]]},
   {nombre:'Día 3 · Full Body 3',ej:[['sentadilla-sumo',10,3,10],['press-suelo',8,3,10],['remo-inclinado',7,3,10],['pajaros',3,3,12],['press-frances',5,3,12],['dead-bug',0,2,10]]}]},
- {id:'fb2',nombre:'Full Body 2',desc:'Cuerpo entero, ejercicios distintos · 3 días/semana · 2 meses',dias:[
+ {id:'fb2',nombre:'Full Body 2',desc:'Cuerpo entero, ejercicios distintos · 4 días/semana · 2 meses',dias:[
   {nombre:'Día 1 · Cuerpo entero A',ej:[['zancada-estatica',6,3,10],['flexiones-inclinadas',0,3,12],['remo-erguido-seguro',5,3,10],['puente-gluteo',8,3,12],['curl-concentrado',4,3,12]]},
   {nombre:'Día 2 · Cuerpo entero B',ej:[['step-up',6,3,10],['aperturas',4,3,12],['superman',0,3,12],['elevacion-una-mano',3,3,12],['fondos-silla',0,3,10]]},
-  {nombre:'Día 3 · Cuerpo entero C',ej:[['sentadilla-silla',0,3,12],['press-cerrado',6,3,10],['encogimientos',8,3,12],['gemelo-dos',8,3,15],['bird-dog',0,2,10]]}]},
+  {nombre:'Día 3 · Cuerpo entero C',ej:[['sentadilla-silla',0,3,12],['press-cerrado',6,3,10],['encogimientos',8,3,12],['gemelo-dos',8,3,15],['bird-dog',0,2,10]]},
+  {nombre:'Día 4 · Cuerpo entero D',ej:[['sentadilla-goblet',10,3,10],['press-inclinado',7,3,10],['remo-una-mano',8,3,10],['elevaciones-laterales',4,3,12],['curl-martillo',5,3,12],['crunch',0,2,15]]}]},
  {id:'hip1',nombre:'Hipertrofia 1',desc:'Por zonas · 4 días/semana · 2 meses',dias:[
   {nombre:'Día 1 · Pecho y tríceps',ej:[['press-banca',10,4,10],['press-inclinado',8,3,10],['aperturas',5,3,12],['press-frances',6,3,12],['press-cerrado',7,3,10]]},
   {nombre:'Día 2 · Espalda y bíceps',ej:[['remo-una-mano',10,4,10],['remo-boca-abajo',8,3,10],['remo-inclinado',8,3,10],['curl-biceps',6,3,12],['curl-martillo',6,3,12]]},
