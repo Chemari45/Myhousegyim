@@ -124,10 +124,11 @@ function renderLibrary(){
  $('#q').oninput=draw;$('#group-filter').onchange=draw;draw();
 }
 
+const RECOMENDADO_VIEJUNO={'sentadilla-goblet':{peso:8,series:3,reps:12},'press-banca':{peso:6,series:3,reps:10},'remo-una-mano':{peso:6,series:3,reps:10},'peso-muerto-rumano':{peso:8,series:3,reps:12},'elevaciones-laterales':{peso:3,series:2,reps:12},'curl-biceps':{peso:4,series:2,reps:12},'press-frances':{peso:4,series:2,reps:12},'dead-bug':{peso:0,series:2,reps:10}};
 function startWorkout(routineId){
  const r=allRoutines().find(x=>x.id===routineId); if(!r)return;
  if(!r.ejercicios.length){alert('Esta rutina no tiene ejercicios todavía. Edítala y añade alguno.');return}
- workout={routineId:r.id,routineName:r.nombre,date:new Date().toISOString(),items:r.ejercicios.map(id=>({exerciseId:id,sets:Array.from({length:byId(id)?.series||3},()=>({weight:'',reps:'',done:false}))}))};
+ workout={routineId:r.id,routineName:r.nombre,date:new Date().toISOString(),items:r.ejercicios.map(id=>{const rec=r.id==='viejuno'?RECOMENDADO_VIEJUNO[id]:null;return{exerciseId:id,sets:Array.from({length:rec?rec.series:(byId(id)?.series||3)},()=>({weight:rec?rec.peso:'',reps:rec?rec.reps:'',done:false}))}})};
  $('#workout-title').textContent=r.nombre;
  saveDraft();renderWorkout();show('entreno');
 }
@@ -258,7 +259,8 @@ function renderWorkout(){
    <span class="series-ctl">Series <button data-series="${idx}:-1" aria-label="Quitar una serie">−</button> ${item.sets.length} <button data-series="${idx}:1" aria-label="Añadir una serie">+</button></span>
    <button class="btn mic-btn" data-voice="${idx}">🎤 Dictar series, repeticiones y kilos</button>
   </div><p class="voice-msg" id="voice-msg-${idx}"></p>`;
-  return `<div id="ex-card-${idx}">`+exerciseCard(ex,`<p class="hint">${esc(lastTxt)}</p><p><strong>${esc(proposal(ex))}</strong></p>${item.skipped?'<p><strong>⏭ Ejercicio saltado.</strong></p>':''}${controls}${sets}
+  const rec=workout.routineId==='viejuno'?RECOMENDADO_VIEJUNO[ex.id]:null;const recTxt=rec?`<p style="color:#c62828;font-weight:800;font-size:1.1em">Peso recomendado: ${rec.peso} kg · ${rec.series} series × ${rec.reps} repeticiones. Puedes cambiar el peso en las casillas, más o menos.</p>`:'';
+  return `<div id="ex-card-${idx}">`+exerciseCard(ex,recTxt+`<p class="hint">${esc(lastTxt)}</p><p><strong>${esc(proposal(ex))}</strong></p>${item.skipped?'<p><strong>⏭ Ejercicio saltado.</strong></p>':''}${controls}${sets}
    <button class="btn danger" data-pain="${idx}">Me duele</button>`)+`</div>`;
  }).join('');
  workout.items.forEach((item,idx)=>{const card=document.querySelector('#ex-card-'+idx+' article');if(card&&item.skipped)card.classList.add('skipped')});
