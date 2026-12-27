@@ -117,14 +117,15 @@ function renderProgramas(){
  const box=document.getElementById('programas');if(!box)return;
  const sem=semanaProg;
  let html='<h2 class="home-title">Programas de entrenamiento</h2><p class="hint">Elige la semana. Mes 1: semanas 1-4, adaptación y subida suave. Mes 2: semanas 5-8, más peso. El peso recomendado va en rojo y puedes cambiarlo en cada ejercicio.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">'+Array.from({length:8},(_,i)=>`<button class="btn ${sem===i+1?'primary':''}" data-semana="${i+1}">Semana ${i+1}</button>`).join('')+'</div>';
- html+=PROGRAMAS.map(p=>`<div class="card"><h3>${esc(p.nombre)}</h3><p class="meta">${esc(p.desc)} · Semana ${sem} de 8 (mes ${sem<=4?1:2})</p>`+p.dias.map((d,di)=>`<p><strong>${esc(d.nombre)}</strong></p><ul>`+d.ej.map(e=>{const ex=byId(e[0]);return `<li>${esc(ex?ex.nombre:e[0])}: ${seriesSemana(e[2],sem)} series × ${e[3]} repeticiones · <span style="color:#c62828;font-weight:800">${pesoSemana(e[1],sem)} kg recomendado</span></li>`}).join('')+`</ul><button class="btn primary" data-prog="${p.id}:${di}">Entrenar este día</button>`).join('')+'</div>').join('');
+ html+=PROGRAMAS.map(p=>`<div class="card"><h3>${esc(p.nombre)}</h3><p class="meta">${esc(p.desc)} · Semana ${sem} de 8 (mes ${sem<=4?1:2})</p>`+p.dias.map((d,di)=>`<p><strong>${esc(d.nombre)}${store.get('progHechos',{})[p.id+':'+sem+':'+di]?' ✅ hecho':''}</strong></p><ul>`+d.ej.map(e=>{const ex=byId(e[0]);return `<li>${esc(ex?ex.nombre:e[0])}: ${seriesSemana(e[2],sem)} series × ${e[3]} repeticiones · <span style="color:#c62828;font-weight:800">${pesoSemana(e[1],sem)} kg recomendado</span></li>`}).join('')+`</ul><button class="btn primary" data-prog="${p.id}:${di}">Entrenar este día</button>`).join('')+'</div>').join('');
  box.innerHTML=html;
  $$('[data-semana]').forEach(b=>b.onclick=()=>{semanaProg=+b.dataset.semana;store.set('semanaProg',semanaProg);renderProgramas()});
  $$('[data-prog]').forEach(b=>b.onclick=()=>{const[pid,di]=b.dataset.prog.split(':');startPrograma(pid,+di)});
 }
+function registrarDiaPrograma(w){if(!w||!w.progId)return;const hechos=store.get('progHechos',{});const clave=w.progId+':'+w.progSemana+':'+w.progDia;hechos[clave]=true;store.set('progHechos',hechos);const p=PROGRAMAS.find(x=>x.id===w.progId);if(p&&p.dias.every((_,i)=>hechos[w.progId+':'+w.progSemana+':'+i])&&w.progSemana<8){semanaProg=w.progSemana+1;store.set('semanaProg',semanaProg);alert('Semana '+w.progSemana+' completada. Pasas a la Semana '+semanaProg+'.')}renderProgramas()}
 function startPrograma(pid,di){
  const p=PROGRAMAS.find(x=>x.id===pid);if(!p)return;const d=p.dias[di];const sem=semanaProg;
- workout={routineId:pid,routineName:p.nombre+' · Semana '+sem+' · '+d.nombre,date:new Date().toISOString(),items:d.ej.map(e=>({exerciseId:e[0],sets:Array.from({length:seriesSemana(e[2],sem)},()=>({weight:pesoSemana(e[1],sem),reps:e[3],done:false}))}))};
+ workout={progId:pid,progDia:di,progSemana:sem,routineId:pid,routineName:p.nombre+' · Semana '+sem+' · '+d.nombre,date:new Date().toISOString(),items:d.ej.map(e=>({exerciseId:e[0],sets:Array.from({length:seriesSemana(e[2],sem)},()=>({weight:pesoSemana(e[1],sem),reps:e[3],done:false}))}))};
  document.getElementById('workout-title').textContent=workout.routineName;saveDraft();renderWorkout();show('entreno');
 }
 
@@ -339,7 +340,7 @@ $('#save-session').onclick=()=>{
  if(!workout)return;
  const done=workout.items.some(i=>i.sets.some(s=>s.done));
  if(!done){alert('Marca al menos una serie como hecha antes de guardar.');return}
- sessions.push(JSON.parse(JSON.stringify(workout)));store.set('sessions',sessions);workout=null;saveDraft();localStorage.removeItem('myhousegym_guided_draft');renderResume();
+ const _w=JSON.parse(JSON.stringify(workout));sessions.push(_w);store.set('sessions',sessions);workout=null;registrarDiaPrograma(_w);saveDraft();localStorage.removeItem('myhousegym_guided_draft');renderResume();
  alert('Sesión guardada.');renderRoutines();show('historial');
 };
 
